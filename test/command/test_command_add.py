@@ -1,3 +1,4 @@
+from datetime import date, datetime
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
@@ -99,3 +100,59 @@ class TestCommandAdd(BusyTestCase):
             self.assertIn("Invalid time 'invalid_date'", e.getvalue())
             self.assertFalse((Path(t) / 'tasks.todo.psv').exists())
             self.assertFalse((Path(t) / 'tasks.plan.psv').exists())
+
+    def test_add_with_when_keeps_timing(self):
+        o = TodoCollection([Item.from_markup('a !e5 !s202306070900'),
+                            Item.from_markup('b')])
+        p = PlanCollection()
+        a = Mock()
+        a.storage = self.mock_storage(o, p)
+        c = AddCommand(a, markup='new', when='tomorrow', queue_name='tasks')
+        with self.patchday(2023, 6, 7), self.patchtime(2023, 6, 7, 9, 30):
+            c.execute()
+        self.assertEqual(o[0].elapsed_minutes, 5)
+        self.assertEqual(o[0].start_time, datetime(2023, 6, 7, 9, 0))
+        self.assertFalse(o.changed)
+        self.assertEqual([x.base for x in o], ['a', 'b'])
+        self.assertEqual([x.base for x in p], ['new'])
+        self.assertEqual(p[0].plan_date, date(2023, 6, 8))
+        self.assertTrue(p.changed)
+
+    def test_add_with_when_keeps_timing_without_start_time(self):
+        o = TodoCollection([Item.from_markup('a !e5')])
+        p = PlanCollection()
+        a = Mock()
+        a.storage = self.mock_storage(o, p)
+        c = AddCommand(a, markup='new', when='tomorrow', queue_name='tasks')
+        with self.patchday(2023, 6, 7), self.patchtime(2023, 6, 7, 9, 30):
+            c.execute()
+        self.assertEqual(o[0].elapsed_minutes, 5)
+        self.assertIsNone(o[0].start_time)
+        self.assertFalse(o.changed)
+
+    def test_add_without_when_restarts_timer(self):
+        o = TodoCollection([Item.from_markup('a !e5 !s202306070900')])
+        p = PlanCollection()
+        a = Mock()
+        a.storage = self.mock_storage(o, p)
+        c = AddCommand(a, markup='new', queue_name='tasks')
+        with self.patchday(2023, 6, 7), self.patchtime(2023, 6, 7, 9, 30):
+            c.execute()
+        self.assertEqual([x.base for x in o], ['a', 'new'])
+        self.assertEqual(o[0].elapsed_minutes, 35)
+        self.assertEqual(o[0].start_time, datetime(2023, 6, 7, 9, 30))
+        self.assertTrue(o.changed)
+
+    def test_add_with_when_from_app_keeps_timing(self):
+        tc = TodoCollection([Item.from_markup('a !e5 !s202306070900')])
+        pc = PlanCollection()
+        dc = DoneCollection()
+        a = BusyApp()
+        a.storage = self.mock_storage(tc, pc, dc)
+        with self.patchday(2023, 6, 7), self.patchtime(2023, 6, 7, 9, 30), \
+                self.patchout(), self.patcherr():
+            a.parse_run('add', '--when', 'tomorrow', 'new')
+        self.assertEqual(tc[0].elapsed_minutes, 5)
+        self.assertEqual(tc[0].start_time, datetime(2023, 6, 7, 9, 0))
+        self.assertFalse(tc.changed)
+        self.assertEqual([x.base for x in pc], ['new'])
