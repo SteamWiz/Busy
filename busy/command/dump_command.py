@@ -63,7 +63,7 @@ class DumpCommand(MultiCollectionCommand):
         if item.elapsed_minutes > 0:
             timing_dict['elapsed'] = item.elapsed_minutes
         if item.start_time:
-            timing_dict['start'] = None  # ISO format when timing is active
+            timing_dict['start'] = item.start_time.isoformat()
 
         if timing_dict:
             result['timing'] = timing_dict

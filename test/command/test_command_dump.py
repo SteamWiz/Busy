@@ -241,3 +241,39 @@ class TestCommandDump(BusyTestCase):
         self.assertEqual(data['tasks'][0]['base'], 'Test task')
         self.assertEqual(data['tasks'][0]['tags'], ['tag'])
         self.assertEqual(data['tasks'][0]['url'], 'url')
+
+    def test_dump_start_time(self):
+        """Test dump shows the stored start time of a started item"""
+        item = Item.from_markup('Do xyz !e14 !s202612051430')
+        collection = TodoCollection([item])
+        app = Mock()
+        app.storage.get_collection.return_value = collection
+        command = DumpCommand(app, filter=['1'])
+        result = command.execute()
+
+        data = yaml.safe_load(result)
+        timing = data['tasks'][0]['timing']
+        self.assertEqual(timing['start'], '2026-12-05T14:30:00')
+        self.assertEqual(timing['elapsed'], 14)
+
+    def test_dump_start_time_from_run(self):
+        """Test dump through parse_run shows start only for the top item"""
+        items = [Item.from_markup('Top task !s202612051430'),
+                 Item.from_markup('Second task !e5')]
+        app = BusyApp()
+        app.storage = self.mock_storage(
+            TodoCollection(items),
+            PlanCollection(),
+            DoneCollection()
+        )
+
+        with self.patchout() as output:
+            app.parse_run('dump', '1-')
+
+        output.seek(0)
+        data = yaml.safe_load(output.read())
+
+        self.assertEqual(data['tasks'][0]['timing']['start'],
+                         '2026-12-05T14:30:00')
+        self.assertNotIn('start', data['tasks'][1]['timing'])
+        self.assertEqual(data['tasks'][1]['timing']['elapsed'], 5)
