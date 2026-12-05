@@ -22,6 +22,12 @@ class AddCommand(QueueCommand):
         parser.add_argument('--when', '-w')
         parser.add_argument('markup', default="", nargs='?')
 
+    @property
+    def is_timed(self):
+        """Adding a planned item (--when) leaves the top todo item alone, so
+        don't stop and restart its timer"""
+        return super().is_timed and not self.when
+
     def handle_vals(self):
         super().handle_vals()
         if not self.provided('markup'):
