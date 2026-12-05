@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, datetime
 from unittest import TestCase
 from unittest.mock import Mock, patch
 
@@ -60,3 +60,46 @@ class TestCommandActivate(BusyTestCase):
         self.assertEqual([str(x) for x in o], ['a'])
         self.assertEqual([str(x) for x in p], ['c', 'e'])
         self.assertEqual(c.status, "a")
+
+    def test_unchanged_top_keeps_timing(self):
+        o = TodoCollection([Item.from_markup('a !e5 !s202306070900'),
+                            Item.from_markup('b')])
+        p = PlanCollection([
+            Item.from_markup('c', state='plan', plan_date=date(2023, 6, 7))])
+        a = Mock()
+        a.storage = self.mock_storage(o, p)
+        c = ActivateCommand(a, yes=True, queue_name='tasks')
+        with self.patchday(2023, 6, 7), self.patchtime(2023, 6, 7, 9, 30):
+            c.execute()
+        self.assertEqual([x.base for x in o], ['a', 'b', 'c'])
+        self.assertEqual(o[0].elapsed_minutes, 5)
+        self.assertEqual(o[0].start_time, datetime(2023, 6, 7, 9, 0))
+        self.assertEqual(c.status, 'a')
+
+    def test_unchanged_top_without_start_time(self):
+        o = TodoCollection([Item.from_markup('a !e5')])
+        p = PlanCollection([
+            Item.from_markup('c', state='plan', plan_date=date(2023, 6, 7))])
+        a = Mock()
+        a.storage = self.mock_storage(o, p)
+        c = ActivateCommand(a, yes=True, queue_name='tasks')
+        with self.patchday(2023, 6, 7), self.patchtime(2023, 6, 7, 9, 30):
+            c.execute()
+        self.assertEqual(o[0].elapsed_minutes, 5)
+        self.assertIsNone(o[0].start_time)
+
+    def test_new_top_starts_timer(self):
+        o = TodoCollection([])
+        p = PlanCollection([
+            Item.from_markup('c', state='plan', plan_date=date(2023, 6, 7)),
+            Item.from_markup('d', state='plan', plan_date=date(2023, 6, 7))])
+        a = Mock()
+        a.storage = self.mock_storage(o, p)
+        c = ActivateCommand(a, yes=True, queue_name='tasks')
+        with self.patchday(2023, 6, 7), self.patchtime(2023, 6, 7, 9, 30):
+            c.execute()
+        self.assertEqual([x.base for x in o], ['c', 'd'])
+        self.assertEqual(o[0].start_time, datetime(2023, 6, 7, 9, 30))
+        self.assertEqual(o[0].elapsed_minutes, 0)
+        self.assertIsNone(o[1].start_time)
+        self.assertTrue(o.changed)

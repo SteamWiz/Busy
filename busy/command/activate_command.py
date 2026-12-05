@@ -31,6 +31,28 @@ class ActivateCommand(QueueCommand):
                 intro = f"Activate {self.summarize()}"
                 self.confirm(intro)
 
+    # Activated items are appended to the end of the todo list, so the top
+    # item usually doesn't change. Only touch the timer when it does, so the
+    # unchanged top item's timing data is left alone.
+
+    def stop_current_task_timer(self):
+        """Remember the current top task instead of stopping its timer"""
+        todos = self.app.storage.get_collection('tasks', 'todo')
+        self._previous_top = todos[0] if len(todos) > 0 else None
+
+    def start_current_task_timer(self):
+        """If the top task changed, stop the old one's timer and start the
+        new one's; otherwise leave the timing data untouched"""
+        todos = self.app.storage.get_collection('tasks', 'todo')
+        previous = getattr(self, '_previous_top', None)
+        current = todos[0] if len(todos) > 0 else None
+        if current is previous:
+            return
+        if previous is not None:
+            previous.stop_timer()
+            todos.changed = True
+        super().start_current_task_timer()
+
     @QueueCommand.wrap
     def execute(self):
         self.validate_selection()

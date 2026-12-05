@@ -54,14 +54,16 @@ class ConfiguredQueue(Configured):
     def add_tag(self, configured_tag):
         name = configured_tag.name
         if name in self.configured_tags:
-            raise BusyError(f"Duplicate configured tag {name} in queue {self.name}")
+            raise BusyError(
+                f"Duplicate configured tag {name} in queue {self.name}")
         self.configured_tags[name] = configured_tag
 
     def get_tag(self, name):
         """Return the tag object for this queue if it exists - note that
         queue.tags is only the root level of the hierarchy"""
         return next(
-            (x for t in self.configured_tags.values() if (x := t.get_tag(name))), None
+            (x for t in self.configured_tags.values()
+             if (x := t.get_tag(name))), None
         )
 
     def validate_is_active(self):
@@ -76,7 +78,8 @@ class ConfiguredQueue(Configured):
         for tag in tags:
             if configured_tag := self.get_tag(tag):
                 if configured_tag.active is False:
-                    raise BusyError(f"Tag {tag} is inactive for queue {self.name}")
+                    raise BusyError(
+                        f"Tag {tag} is inactive for queue {self.name}")
                 if options := configured_tag.active_child_tags:
                     if len(tags & options) != 1:
                         raise BusyError(
@@ -103,7 +106,8 @@ class ConfiguredQueue(Configured):
             if len(members) > 1:
                 raise BusyError(
                     f"Queue '{self.name}' allows at most one tag from "
-                    f"group '{group}': " + " ".join(f"'{t}'" for t in sorted(members))
+                    f"group '{group}': " +
+                    " ".join(f"'{t}'" for t in sorted(members))
                 )
 
     # def validate_tags_active(self, tags):
@@ -144,7 +148,8 @@ class ConfiguredTag(Configured):
 
     parent: ConfiguredTag | None = field(default=None, kw_only=True)
 
-    children: dict[str, ConfiguredTag] = field(default_factory=dict, kw_only=True)
+    children: dict[str, ConfiguredTag] = field(
+        default_factory=dict, kw_only=True)
 
     group: str | None = field(default=None, kw_only=True)
 
@@ -166,7 +171,8 @@ class ConfiguredTag(Configured):
             tag.group = config[GROUP_LABEL]
         if isinstance(config, dict) and TAGS_LABEL in config:
             for tag_name in (tags_config := config[TAGS_LABEL]):
-                cls.parse_config(tag_name, tags_config[tag_name], parent_or_queue=tag)
+                cls.parse_config(
+                    tag_name, tags_config[tag_name], parent_or_queue=tag)
         return tag
 
     def __post_init__(self):
@@ -183,7 +189,8 @@ class ConfiguredTag(Configured):
             return self
         else:
             return next(
-                (x for t in self.children if (x := self.children[t].get_tag(name))),
+                (x for t in self.children if (
+                    x := self.children[t].get_tag(name))),
                 None,
             )
 
