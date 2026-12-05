@@ -1,6 +1,8 @@
 import fcntl
 import os
 import re
+import stat
+import tempfile
 import time
 from dataclasses import dataclass
 from io import IOBase
@@ -128,8 +130,59 @@ class FileStorage(Storage):
                 key, collection = self.cache.popitem()
                 if collection.changed:
                     path = self.filepath(*key)
-                    with open(path, 'w') as file:
-                        collection.write_items(file,
-                                               identifier=self.identifier)
+                    self._write_atomic(path, collection)
         finally:
             self.release()
+
+    def _write_atomic(self, path: Path, collection: Collection):
+        """Write a collection so the file on disk is always either the old
+        or the new complete version.
+
+        The data goes to a temporary file in the same directory, which is
+        flushed and fsynced, then moved over the target with os.replace. The
+        temporary name starts with '.', so it never matches RE_QUEUE. If the
+        target is a symlink, the file it points to is replaced, leaving the
+        link in place."""
+        target = Path(os.path.realpath(path))
+        mode = _new_file_mode(target)
+        fd, temp_name = tempfile.mkstemp(
+            dir=target.parent, prefix=f".{target.name}.", suffix='.tmp')
+        try:
+            with os.fdopen(fd, 'w') as file:
+                collection.write_items(file, identifier=self.identifier)
+                file.flush()
+                os.fchmod(file.fileno(), mode)
+                os.fsync(file.fileno())
+            os.replace(temp_name, target)
+        except BaseException:
+            try:
+                os.unlink(temp_name)
+            except FileNotFoundError:
+                pass
+            raise
+        _fsync_directory(target.parent)
+
+
+def _new_file_mode(target: Path) -> int:
+    """Permissions for a rewritten file: keep the existing file's mode, or
+    use what open(path, 'w') would give a new file under the current umask"""
+    try:
+        return stat.S_IMODE(target.stat().st_mode)
+    except FileNotFoundError:
+        umask = os.umask(0)
+        os.umask(umask)
+        return 0o666 & ~umask
+
+
+def _fsync_directory(directory: Path):
+    """Best-effort fsync of a directory so a rename survives a crash"""
+    try:
+        fd = os.open(directory, os.O_RDONLY)
+    except OSError:  # pragma: no cover
+        return
+    try:
+        os.fsync(fd)
+    except OSError:  # pragma: no cover
+        pass
+    finally:
+        os.close(fd)
