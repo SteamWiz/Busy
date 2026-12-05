@@ -1,3 +1,4 @@
+from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import Mock, patch
@@ -75,16 +76,26 @@ class TestCommandAdd(BusyTestCase):
         a = Mock()
         a.storage.get_collection.side_effect = \
             lambda queue, state: tc if state == 'todo' else pc
-        a.ui = Mock()
 
         c = AddCommand(a, markup="new task", when="invalid_date")
-        c.execute()
+        with self.assertRaises(BusyError) as e:
+            c.execute()
+        self.assertIn('invalid_date', str(e.exception))
 
-        # Verify error was displayed
-        a.ui.send.assert_called_once()
-
-        # Verify item was added to todo collection instead of plan
+        # Nothing added to either collection, and nothing saved
+        self.assertEqual([str(x) for x in tc], ['#a'])
         self.assertEqual(len(pc), 0)
-        self.assertEqual(len(tc), 2)
-        self.assertEqual(tc[1].markup, "new task")
-        self.assertEqual(tc[1].state, "todo")
+        a.storage.save.assert_not_called()
+
+    def test_add_with_invalid_when_exits_nonzero(self):
+        with TemporaryDirectory() as t:
+            config = Path(t) / 'busy.yml'
+            config.write_text(f"busy:\n  storage:\n    directory: {t}\n")
+            with self.patchout(), self.patcherr() as e:
+                with self.assertRaises(SystemExit) as x:
+                    BusyApp.start('--config', str(config), 'add',
+                                  '--when', 'invalid_date', 'new task')
+            self.assertEqual(x.exception.code, 1)
+            self.assertIn("Invalid time 'invalid_date'", e.getvalue())
+            self.assertFalse((Path(t) / 'tasks.todo.psv').exists())
+            self.assertFalse((Path(t) / 'tasks.plan.psv').exists())
