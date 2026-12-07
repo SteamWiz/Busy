@@ -2,6 +2,44 @@
 
 <!-- version list -->
 
+## v8.2.0 (2026-12-07)
+
+### Bug Fixes
+
+- Busy add fails on invalid --when (#29) ([#40](https://github.com/SteamWiz/Busy/pull/40),
+  [`b7dd30c`](https://github.com/SteamWiz/Busy/commit/b7dd30c6c11032d73fe193fa98d63d6ca92d6d5c))
+
+- Don't update timing on top item in busy add --when (#34)
+  ([#43](https://github.com/SteamWiz/Busy/pull/43),
+  [`ce93558`](https://github.com/SteamWiz/Busy/commit/ce93558707361a0308aad44fda6f033a03fd12a1))
+
+- Don't update timing on unchanged top item in busy activate (#33)
+  ([#42](https://github.com/SteamWiz/Busy/pull/42),
+  [`33b16ea`](https://github.com/SteamWiz/Busy/commit/33b16eabd910d1e9abcaf74ef126a66217844187))
+
+- Reject invalid plan date when editing planned items
+  ([#5](https://github.com/SteamWiz/Busy/pull/5),
+  [`9f603ab`](https://github.com/SteamWiz/Busy/commit/9f603abbf6dda4e653bb15181097f2c4a8294366))
+
+- Show actual start time in dump output (#4) ([#44](https://github.com/SteamWiz/Busy/pull/44),
+  [`dcb0dd3`](https://github.com/SteamWiz/Busy/commit/dcb0dd3f7b13bae193755acbb73870096aea25bd))
+
+- Write queue files atomically so interrupted saves keep the old version (#23)
+  ([#39](https://github.com/SteamWiz/Busy/pull/39),
+  [`fef0363`](https://github.com/SteamWiz/Busy/commit/fef0363cede43a6a107efbb902840b9f6ee2ba19))
+
+### Chores
+
+- **deps**: Bump the actions group with 4 updates
+  ([`aa6395c`](https://github.com/SteamWiz/Busy/commit/aa6395ca4ab222accea50e175d546a39eecf7811))
+
+### Features
+
+- Lock the storage directory while a command reads and writes queue files (#28)
+  ([#38](https://github.com/SteamWiz/Busy/pull/38),
+  [`c6e9f8c`](https://github.com/SteamWiz/Busy/commit/c6e9f8c252e14accad130c26836222faf99672f6))
+
+
 ## v8.1.0 (2026-10-03)
 
 ### Continuous Integration
