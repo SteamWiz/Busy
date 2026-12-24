@@ -170,6 +170,30 @@ class GrepCriterium:
 Selector.add_criterium_type(GrepCriterium)
 
 
+class IdCriterium:
+    """An id: filter that selects an item by its unique ID. The ID is written
+    without BusyML's leading '?' (though one is tolerated). All id: terms
+    share a group, so they are OR'd with each other and AND'ed with other
+    filter kinds."""
+
+    index = False
+    group = 3
+    MATCH = r'^id\:.+$'
+
+    @classmethod
+    def match(cls, word):
+        return isinstance(word, str) and bool(re.match(cls.MATCH, word))
+
+    def __init__(self, arg: str):
+        self.id = arg.split(':', maxsplit=1)[1]
+
+    def hit(self, index, value, count):
+        return value.filter_id(self.id)
+
+
+Selector.add_criterium_type(IdCriterium)
+
+
 class NamedCriterium:
     """If it contains a colon, it's more than a tag"""
 

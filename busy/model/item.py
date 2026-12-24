@@ -286,6 +286,12 @@ class Item:
     def filter_grep(self, pattern):
         return bool(re.search(pattern, self.simple, re.IGNORECASE))
 
+    def filter_id(self, id):
+        """Match the item's unique ID exactly, ignoring case and an optional
+        leading '?'. Items without an ID never match."""
+        id = id.removeprefix('?').upper()
+        return bool(id) and bool(self.id) and self.id.upper() == id
+
     def filter_val(self, key_val):
         val = self.vals[k] if (k := key_val[0]) in self.vals else None
         return ((val is not None) and (val == key_val[1:]))

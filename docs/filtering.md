@@ -66,6 +66,7 @@ Certain data fields support named filters using a colon syntax in the command.
 - `donemax:2024-09-28` for the `done` collections to specify the highest done date
 - `val:i456` for any collection to specify a data value
 - `grep:pattern` for any collection to filter items whose text matches a pattern (case-insensitive)
+- `id:A003KP` for any collection to select the item with that unique ID
 
 Example:
 
@@ -76,6 +77,19 @@ The `grep` filter performs a case-insensitive search against the item text (incl
 ```
 busy list grep:reconcile
 busy view grep:Chase.*Visa
+```
+
+The `id` filter selects an item by its unique ID. Unlike a sequence number, an ID doesn't change when the queue changes, so it's a stable way to name an item. In [BusyML](busyml.md) the ID is marked with a leading `?` (for example `?A003KP`), but in the filter it's written without the `?`, which the shell would otherwise treat as a wildcard. The match is exact (not case-sensitive), and an ID that matches no item selects nothing.
+
+```
+busy view id:A003KP
+busy pop id:A003KP id:A003KQ
+```
+
+Several `id` filters use OR logic with each other, so the second command above pops both items, in the order they appear in the queue. An `id` filter uses AND logic with the other filter types (sequence numbers, tags, and other named filters). For example, the command below views the item with ID `A003KP` only if it has the `admin` tag.
+
+```
+busy view id:A003KP admin
 ```
 
 ## Ready to get Busy?
