@@ -10,14 +10,17 @@ from wizlib.parser import WizParser
 
 
 class ReportCommand(MultiCollectionCommand):
-    """Output items using a defined string format."""
+    """Output each item formatted with a Jinja2 template."""
 
     name = 'report'
 
     @classmethod
     def add_args(cls, parser: WizParser):
         super().add_args(parser)
-        parser.add_argument('--line', '-l')
+        parser.add_argument(
+            '--line', '-l',
+            help='Jinja2 template applied to each item, e.g. '
+            '"{{ base }} ({{ tags }})"')
 
     @CollectionCommand.wrap
     def execute(self):

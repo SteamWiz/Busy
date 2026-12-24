@@ -1,12 +1,14 @@
 from wizlib.parser import WizParser
 
-from busy.command import QueueCommand
+from busy.command import QUEUE_HELP, QueueCommand
 from busy.error import BusyError
 from busy.model.item import Item
 from busy.util import date_util
 
 
 class AddCommand(QueueCommand):
+    """Add a new item to the bottom of a queue's todo list, or to its plan
+    for a later date."""
 
     name = 'add'
     is_writer = True
@@ -15,12 +17,23 @@ class AddCommand(QueueCommand):
 
     @classmethod
     def add_args(cls, parser: WizParser):
-        # Special case, no filter argument
+        # Special case, no filter argument, so QueueCommand.add_args isn't
+        # called
+        cls.add_description(parser)
         parser.add_argument('--queue', '-q', default='tasks', nargs='?',
-                            dest='queue_name')
-        parser.add_argument('--pop', '-p', action='store_true', default=None)
-        parser.add_argument('--when', '-w')
-        parser.add_argument('markup', default="", nargs='?')
+                            dest='queue_name', help=QUEUE_HELP)
+        parser.add_argument(
+            '--pop', '-p', action='store_true', default=None,
+            help='Put the new item at the top of the todo list instead of '
+            'the bottom')
+        parser.add_argument(
+            '--when', '-w',
+            help='Plan the new item for a later date instead of adding it to '
+            'the todo list, e.g. tomorrow, 4d, 7-4 or 2026-10-28')
+        parser.add_argument(
+            'markup', default="", nargs='?',
+            help='The new item in BusyML, e.g. "Call the dentist #health"; '
+            'asked for if omitted')
 
     @property
     def is_timed(self):

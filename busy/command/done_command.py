@@ -9,7 +9,8 @@ from busy.util.date_util import relative_date
 
 
 class DoneCommand(Deferable):
-    """Combined the old defer and finish commands"""
+    """Mark items as done, by default the top one, and optionally plan the
+    next occurrence for a later date."""
 
     name = 'done'
 
@@ -20,7 +21,11 @@ class DoneCommand(Deferable):
     @classmethod
     def add_args(cls, parser: WizParser):
         super().add_args(parser)
-        parser.add_argument('--defer', '-d', dest='when')
+        parser.add_argument(
+            '--defer', '-d', dest='when',
+            help='Also plan a new copy of each item for this date, e.g. '
+            'tomorrow, 4d or 2026-10-28; defaults to the items\' repeat '
+            'value')
         cls.add_yes_arg(parser)
 
     def ask_defer(self):

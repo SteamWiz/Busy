@@ -3,6 +3,7 @@ from busy.model.collection import Collection
 
 
 class TagsCommand(CollectionCommand):
+    """List every tag used by the items in one collection of a queue."""
 
     name = 'tags'
 

@@ -14,8 +14,8 @@ VALID_FIELDS = {'num'} | FORMATTABLE_FIELDS
 
 
 class ViewCommand(MultiCollectionCommand):
-    """View items from a queue. Default format is just the 'simple' field.
-    """
+    """Show items, by default all of them as plain text, or chosen fields as
+    fixed columns or through a template."""
 
     name = 'view'
     unique: bool = False
@@ -25,17 +25,23 @@ class ViewCommand(MultiCollectionCommand):
         super().add_args(parser)
         formats = parser.add_mutually_exclusive_group()
         formats.add_argument(
-            '--fixed', '-f', help='comma-separated fields to output')
+            '--fixed', '-f',
+            help='Comma-separated fields to output in aligned columns, e.g. '
+            'num,base,tags')
         formats.add_argument(
-            '--format', '-t', help='Python str.format template for each item')
+            '--format', '-t',
+            help='Python str.format template for each item, e.g. '
+            '"{base} {tags}"')
         formats.add_argument(
-            '--jinja', '-j', help='Jinja2 template for each item')
+            '--jinja', '-j',
+            help='Path to a Jinja2 template file, rendered once with all the '
+            'items')
         formats.add_argument(
             '--list', '-i', action='store_true',
-            help='List view with index numbers')
+            help='Show each item with its sequence number')
         parser.add_argument(
             '--unique', '-u', action='store_true',
-            help='Performs a mildly fuzzy deduplication of output items')
+            help='Leave out near-duplicate items, keeping the last of each')
 
     @CollectionCommand.wrap
     def execute(self):

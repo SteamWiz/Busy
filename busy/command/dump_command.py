@@ -6,7 +6,8 @@ from busy.model.item import Item
 
 
 class DumpCommand(MultiCollectionCommand):
-    """Dump items as YAML with same filtering as view command"""
+    """Output items as YAML, with each item's tags, data, timing and dates
+    as separate fields."""
 
     name = 'dump'
 

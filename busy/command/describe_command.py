@@ -2,7 +2,8 @@ from busy.command import CollectionCommand
 
 
 class DescribeCommand(CollectionCommand):
-    """Show the full markup"""
+    """Show items with their full BusyML markup, including tags, data and
+    repeat values."""
 
     name = 'describe'
 

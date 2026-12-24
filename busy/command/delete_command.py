@@ -5,6 +5,7 @@ from busy.command import CollectionCommand
 
 
 class DeleteCommand(CollectionCommand):
+    """Permanently remove items from a queue, by default the top one."""
 
     yes: bool = None
     name = 'delete'

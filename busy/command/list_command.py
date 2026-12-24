@@ -7,8 +7,8 @@ from busy.util.date_util import absolute_date
 
 
 class ListCommand(CollectionCommand):
-    """Show the markup with selection numbers, default to all. Includes summary
-    output."""
+    """Show items with their sequence numbers, by default all of them, and
+    a count and time summary."""
 
     name = 'list'
     default_filter = ['1-']

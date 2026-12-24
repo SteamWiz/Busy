@@ -1,6 +1,7 @@
 from datetime import datetime
 from functools import cached_property
 from importlib import import_module
+from inspect import cleandoc
 
 from wizlib.command import WizCommand
 from wizlib.parser import WizParser
@@ -13,13 +14,27 @@ from busy.model.configured import ConfiguredQueue
 
 
 class BusyCommand(WizCommand):
+    """Base for all Busy commands."""
 
     default = 'simple'
+
+    @classmethod
+    def add_args(cls, parser: WizParser):
+        super().add_args(parser)
+        cls.add_description(parser)
+
+    @classmethod
+    def add_description(cls, parser: WizParser):
+        """Show the command's own docstring at the top of its --help"""
+        doc = cls.__dict__.get('__doc__')
+        if doc and not parser.description:
+            parser.description = cleandoc(doc)
 
     # TODO: Move to wizlib
     @staticmethod
     def add_yes_arg(parser: WizParser):
-        parser.add_argument('--yes', '-y', action='store_true', default=None)
+        parser.add_argument('--yes', '-y', action='store_true', default=None,
+                            help='Skip the confirmation prompt and go ahead')
 
     # TODO: Move to wizlib
     def confirm(self, verb, *other_actions):
@@ -41,6 +56,16 @@ class BusyCommand(WizCommand):
             if type(choice) is bool:
                 self.yes = choice
             return choice
+
+
+QUEUE_HELP = "Name of the queue to work on (default: tasks)"
+
+FILTER_HELP = ("Which items to act on: sequence numbers (3), ranges (2-5, "
+               "3- for 3 to the end, - for the last item), tags (errands, "
+               "daily+admin for both, ~done to exclude) or named filters "
+               "(grep:text, id:A003KP, val:i456, planmin:/planmax:/"
+               "donemin:/donemax: with a date). Each command has its own "
+               "default selection")
 
 
 class QueueCommand(BusyCommand):
@@ -113,8 +138,8 @@ class QueueCommand(BusyCommand):
     def add_args(cls, parser: WizParser):
         super().add_args(parser)
         parser.add_argument('--queue', '-q', default='tasks', nargs='?',
-                            dest='queue_name')
-        parser.add_argument('filter', nargs="*")
+                            dest='queue_name', help=QUEUE_HELP)
+        parser.add_argument('filter', nargs="*", help=FILTER_HELP)
 
     @cached_property
     def queue(self):
@@ -194,9 +219,14 @@ class CollectionCommand(QueueCommand):
     @classmethod
     def add_args(cls, parser: WizParser):
         super().add_args(parser)
+        help = "Which collection of the queue to work on: todo (current " \
+            "items), plan (deferred to a date) or done (finished)"
+        if 'multi' in cls.states:
+            help += "; multi combines all three, for reading only"
+        help += " (default: todo)"
         parser.add_argument(
             '--state', '-s', action='store', default='todo',
-            dest='collection_state', choices=cls.states)
+            dest='collection_state', choices=cls.states, help=help)
 
 
 class MultiCollectionCommand(CollectionCommand):
@@ -225,6 +255,9 @@ class MultiCollectionCommand(CollectionCommand):
 
 
 class NullCommand(QueueCommand):
+    """Do nothing except load and save a queue, which is useful for testing
+    Busy itself."""
+
     name = 'null'
 
     @QueueCommand.wrap
@@ -233,6 +266,8 @@ class NullCommand(QueueCommand):
 
 
 class IntegrationCommand:
+    """Mixin for commands that hand their work to a busy_* integration
+    package."""
 
     def execute_integration(self):
         module = import_module('busy_' + self.integration)
