@@ -7,7 +7,7 @@ from busy.util.checklist import Checklist
 
 
 class PrintCommand(CollectionCommand):
-    """Generate a Checklist PDF"""
+    """Make a printable PDF checklist of items, by default all of them."""
 
     full: bool = False
     default_filter = ["1-"]
@@ -16,7 +16,10 @@ class PrintCommand(CollectionCommand):
     @classmethod
     def add_args(cls, parser: WizParser):
         super().add_args(parser)
-        parser.add_argument('--long', '-l', action='store_true')
+        parser.add_argument(
+            '--long', '-l', action='store_true',
+            help='Print the full BusyML markup of each item instead of just '
+            'its text')
 
     @CollectionCommand.wrap
     def execute(self):  # pragma: nocover

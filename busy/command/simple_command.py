@@ -4,6 +4,8 @@ from busy.command import CollectionCommand
 
 
 class SimpleCommand(CollectionCommand):
+    """Show items as plain text with their tags, by default just the top
+    one."""
 
     name = "simple"
 

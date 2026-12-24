@@ -4,7 +4,7 @@ from busy.command import QueueCommand
 
 
 class DropCommand(QueueCommand):
-    """Move items to the end of the todo collection of a queue"""
+    """Move items to the bottom of the list, by default the top one."""
 
     name = 'drop'
     default_filter = [1]
@@ -19,7 +19,7 @@ class DropCommand(QueueCommand):
 
 
 class PopCommand(QueueCommand):
-    """Move items to the beginning of the collection"""
+    """Move items to the top of the list, by default the last one."""
 
     name = 'pop'
     default_filter = ['-']
@@ -34,7 +34,8 @@ class PopCommand(QueueCommand):
 
 
 class PickCommand(QueueCommand):
-    """Move a random item to the beginning of the collection"""
+    """Move one randomly chosen item from the selection to the top of the
+    list."""
 
     name = 'pick'
     default_filter = ['1-']
@@ -51,7 +52,7 @@ class PickCommand(QueueCommand):
 
 
 class Pop1Command(QueueCommand):
-    """Move the topmost matching item to the beginning of the collection"""
+    """Move the first item in the selection to the top of the list."""
 
     name = 'pop1'
     default_filter = ['1-']

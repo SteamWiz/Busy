@@ -9,6 +9,8 @@ def is_today_or_earlier(plan):
 
 
 class ActivateCommand(QueueCommand):
+    """Move planned items back onto the todo list, by default everything
+    planned for today or earlier."""
 
     timing: str = ""
     yes: bool = None

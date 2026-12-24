@@ -8,6 +8,8 @@ from busy.util import date_util
 
 
 class Deferable(QueueCommand):
+    """Base for commands that can move items onto the plan for a later
+    date."""
 
     is_writer = True
 
@@ -49,6 +51,7 @@ class Deferable(QueueCommand):
 
 
 class DeferCommand(Deferable):
+    """Move items from the todo list onto the plan for a later date."""
 
     when: str = ""
     yes: bool = None
@@ -57,7 +60,10 @@ class DeferCommand(Deferable):
     @classmethod
     def add_args(cls, parser: WizParser):
         super().add_args(parser)
-        parser.add_argument('--when', '-w')
+        parser.add_argument(
+            '--when', '-w',
+            help='Date to defer to, e.g. tomorrow, 4d, 12, 7-4 or '
+            '2026-10-28; defaults to the items\' repeat value, or asked for')
         cls.add_yes_arg(parser)
 
     def handle_vals(self):

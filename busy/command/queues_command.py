@@ -2,6 +2,7 @@ from busy.command import BusyCommand
 
 
 class QueuesCommand(BusyCommand):
+    """List the names of all the queues."""
 
     name = 'queues'
 

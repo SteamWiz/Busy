@@ -4,7 +4,7 @@ from busy.command import CollectionCommand
 
 
 class UpdateCommand(CollectionCommand):
-    """Update filtered items: add tags, remove tags, or set data vals"""
+    """Change items in place: add tags, remove tags or set data values."""
 
     name = 'update'
     is_writer = True
@@ -18,17 +18,18 @@ class UpdateCommand(CollectionCommand):
         parser.add_argument(
             '--add-tag', dest='add_tags',
             action='append', metavar='TAG',
-            help='Add a tag to all filtered items'
+            help='Add a tag to the selected items; may be repeated'
         )
         parser.add_argument(
             '--remove-tag', dest='remove_tags',
             action='append', metavar='TAG',
-            help='Remove a tag from all filtered items'
+            help='Remove a tag from the selected items; may be repeated'
         )
         parser.add_argument(
             '--set-val', dest='set_vals',
             action='append', metavar='VAL',
-            help='Set a data val on all filtered items'
+            help='Set a data value on the selected items, written as its '
+            'one-letter key followed by the value, e.g. i456; may be repeated'
         )
 
     @CollectionCommand.wrap
