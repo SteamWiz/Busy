@@ -2,6 +2,20 @@
 
 <!-- version list -->
 
+## v8.3.0 (2026-12-26)
+
+### Documentation
+
+- Add a docstring to every command and help text to every option (#47)
+  ([#50](https://github.com/SteamWiz/Busy/pull/50),
+  [`e6ae84e`](https://github.com/SteamWiz/Busy/commit/e6ae84ee7b574414d32cfaf6e8a3f439b63b59ef))
+
+### Features
+
+- Select items by ID with an id: filter (#46) ([#49](https://github.com/SteamWiz/Busy/pull/49),
+  [`fb4da73`](https://github.com/SteamWiz/Busy/commit/fb4da73c44593c2b11358ee81fd60d88e364131b))
+
+
 ## v8.2.0 (2026-12-07)
 
 ### Bug Fixes
