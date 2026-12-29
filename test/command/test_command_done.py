@@ -24,6 +24,7 @@ class TestCommandDone(BusyTestCase):
         a.storage = self.mock_storage(o, PlanCollection(), d)
         c = DoneCommand(a, yes=True)
         with self.patchday(2023, 2, 11):
+            c.prepare()
             c.execute()
         self.assertEqual([str(x) for x in o], ['#b'])
         self.assertEqual(d[-1].markup, 'a')
@@ -61,7 +62,7 @@ class TestCommandDone(BusyTestCase):
         with \
                 self.patchday(2023, 2, 11), \
                 self.patcherr() as t, \
-                self.patch_ttyin('\n'):
+                self.patch_terminal(), self.patch_ttyin('\n'):
             a.parse_run('done', '--defer', 'tomorrow')
             t.seek(0)
             r = t.read()
@@ -84,7 +85,7 @@ class TestCommandDone(BusyTestCase):
         with \
                 self.patchday(2023, 2, 11), \
                 self.patcherr() as t, \
-                self.patch_ttyin('\n'):
+                self.patch_terminal(), self.patch_ttyin('\n'):
             a.parse_run('done')
         self.assertEqual([str(x) for x in o], ['#b'])
         self.assertEqual(d[-1].markup, 'a')
@@ -93,9 +94,11 @@ class TestCommandDone(BusyTestCase):
         self.assertTrue(o.changed)
         self.assertTrue(d.changed)
         self.assertIn('Done 1 item?', t.getvalue())
-        self.assertIn('(c)ancel', t.getvalue())
+        self.assertIn('(n)o', t.getvalue())
 
     def test_defer_input(self):
+        """An invalid --defer is asked for again, with tomorrow as the
+        default"""
         tc = TodoCollection([Item.from_markup('a'), Item.from_markup('#b')])
         pc = PlanCollection()
         dc = DoneCollection(
@@ -105,8 +108,8 @@ class TestCommandDone(BusyTestCase):
         with \
                 self.patchday(2023, 2, 11), \
                 self.patchout() as o, self.patcherr() as e, \
-                self.patch_ttyin('dtomorrow\n'):
-            a.parse_run('done')
+                self.patch_terminal(), self.patch_ttyin('\n\n'):
+            a.parse_run('done', '--defer', 'nope')
         self.assertEqual([str(x) for x in tc], ['#b'])
         self.assertEqual(dc[-1].markup, 'a')
         self.assertEqual(dc[-1].done_date, date(2023, 2, 11))
@@ -115,7 +118,7 @@ class TestCommandDone(BusyTestCase):
         self.assertTrue(tc.changed)
         self.assertTrue(dc.changed)
         self.assertTrue(pc.changed)
-        self.assertIn('(d)efer', e.getvalue())
+        self.assertIn("Invalid time 'nope'", e.getvalue())
 
     def test_defer_provided_repeat(self):
         tc = TodoCollection(
@@ -129,7 +132,7 @@ class TestCommandDone(BusyTestCase):
         with \
                 self.patchday(2023, 2, 11), \
                 self.patchout() as o, self.patcherr() as e, \
-                self.patch_ttyin('\n'):
+                self.patch_terminal(), self.patch_ttyin('\n'):
             a.parse_run('done')
         self.assertEqual([str(x) for x in tc], ['#b'])
         self.assertEqual(dc[-1].markup, 'a')
@@ -139,7 +142,7 @@ class TestCommandDone(BusyTestCase):
         self.assertTrue(tc.changed)
         self.assertTrue(dc.changed)
         self.assertTrue(pc.changed)
-        self.assertIn('(o)ther', e.getvalue())
+        self.assertIn('and defer to 2023-02-12?', e.getvalue())
 
     def test_timing_started_first(self):
         o = TodoCollection([Item.from_markup('a !s202406111212')])
@@ -150,6 +153,7 @@ class TestCommandDone(BusyTestCase):
         a.config.get.return_value = None
         c = DoneCommand(a, yes=True)
         with self.patchtime(2024, 6, 11, 12, 15):
+            c.prepare()
             c.execute()
         self.assertEqual(len(o), 0)
         self.assertEqual(d[-1].markup, 'a !e3')
@@ -164,6 +168,7 @@ class TestCommandDone(BusyTestCase):
         a.storage = self.mock_storage(o, p, d)
         c = DoneCommand(a, yes=True)
         with self.patchtime(2024, 6, 11, 12, 15):
+            c.prepare()
             c.execute()
         self.assertEqual(len(o), 0)
         self.assertEqual(d[-1].markup, 'a')
@@ -179,6 +184,7 @@ class TestCommandDone(BusyTestCase):
         a.config.get.return_value = None
         c = DoneCommand(a, yes=True)
         with self.patchtime(2024, 6, 11, 12, 15):
+            c.prepare()
             c.execute()
         self.assertEqual(len(o), 0)
         self.assertEqual(d[-1].markup, 'a !e7')
@@ -194,20 +200,21 @@ class TestCommandDone(BusyTestCase):
         a.config.get.return_value = None
         c = DoneCommand(a, yes=True)
         with self.patchtime(2024, 6, 11, 12, 15):
+            c.prepare()
             c.execute()
         self.assertEqual(len(o), 0)
         self.assertEqual(d[-1].markup, 'a !e4')
         self.assertTrue(o.changed)
         self.assertTrue(d.changed)
 
-    def test_timing_correct_in_handle_vals(self):
+    def test_timing_correct_in_confirmation(self):
         """Confirm the correct elapsed time in the confirmation output"""
         o = TodoCollection([Item.from_markup('a !s202406111210 !e10')])
         p = PlanCollection()
         d = DoneCollection()
         a = BusyApp()
         a.storage = self.mock_storage(o, p, d)
-        with self.patchtime(2024, 6, 11, 13, 00), self.patch_ttyin('\n'), \
-                self.patcherr() as e:
+        with self.patchtime(2024, 6, 11, 13, 00), self.patch_terminal(), \
+                self.patch_ttyin('\n'), self.patcherr() as e:
             a.parse_run('done')
         self.assertIn("(1h0m)?", e.getvalue())

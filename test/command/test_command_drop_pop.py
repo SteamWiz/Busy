@@ -21,6 +21,7 @@ class TestCommandDropAndPop(BusyTestCase):
         s = Mock()
         s.storage.get_collection.return_value = o
         c = DropCommand(s)
+        c.prepare()
         c.execute()
         self.assertEqual([str(x) for x in o], ['#b', '#c', '#a'])
         self.assertTrue(o.changed)
@@ -30,6 +31,7 @@ class TestCommandDropAndPop(BusyTestCase):
         s = Mock()
         s.storage.get_collection.return_value = o
         c = DropCommand(s)
+        c.prepare()
         c.execute()
         self.assertEqual(c.status, None)
 
@@ -41,6 +43,7 @@ class TestCommandDropAndPop(BusyTestCase):
         s = Mock()
         s.storage.get_collection.return_value = o
         c = PopCommand(s)
+        c.prepare()
         c.execute()
         self.assertEqual([str(x) for x in o], ['#c', '#a', '#b'])
         # self.assertTrue(o.changed)
@@ -54,6 +57,7 @@ class TestCommandDropAndPop(BusyTestCase):
         s.storage.get_collection.return_value = o
         c = PickCommand(s, filter=['b', 'c'])
         seed(1)
+        c.prepare()
         c.execute()
         self.assertEqual([str(x) for x in o], ['#b', '#a', '#c'])
 
@@ -65,6 +69,7 @@ class TestCommandDropAndPop(BusyTestCase):
         s = Mock()
         s.storage.get_collection.return_value = o
         c = PickCommand(s, filter=['b', 'c'])
+        c.prepare()
         o = c.execute()
         self.assertEqual(None, o)
 
@@ -76,6 +81,7 @@ class TestCommandDropAndPop(BusyTestCase):
         s = Mock()
         s.storage.get_collection.return_value = o
         c = PopCommand(s, filter=['b'])
+        c.prepare()
         c.execute()
         self.assertEqual([str(x) for x in o], ['x #b', 'y #b', '#a'])
 
@@ -87,6 +93,7 @@ class TestCommandDropAndPop(BusyTestCase):
         s = Mock()
         s.storage.get_collection.return_value = o
         c = DropCommand(s, filter=['a'])
+        c.prepare()
         c.execute()
         self.assertEqual([str(x) for x in o], ['y #b', 'v #a', 'x #a'])
 
@@ -100,6 +107,7 @@ class TestCommandDropAndPop(BusyTestCase):
         s.storage.get_collection.return_value = o
         c = PickCommand(s)
         seed(1)
+        c.prepare()
         c.execute()
         self.assertEqual([str(x) for x in o], ['#b', '#a', '#c', '#d'])
 
@@ -111,6 +119,7 @@ class TestCommandDropAndPop(BusyTestCase):
         s = Mock()
         s.storage.get_collection.return_value = o
         c = Pop1Command(s, filter=['b', 'c'])
+        c.prepare()
         c.execute()
         self.assertEqual([str(x) for x in o], ['#b', '#a', '#c'])
 
@@ -122,6 +131,7 @@ class TestCommandDropAndPop(BusyTestCase):
         s = Mock()
         s.storage.get_collection.return_value = o
         c = Pop1Command(s)
+        c.prepare()
         c.execute()
         self.assertEqual([str(x) for x in o], ['#a', '#b', '#c'])
 
@@ -133,5 +143,6 @@ class TestCommandDropAndPop(BusyTestCase):
         s = Mock()
         s.storage.get_collection.return_value = o
         c = Pop1Command(s, filter=['b', 'c'])
+        c.prepare()
         result = c.execute()
         self.assertEqual(None, result)

@@ -44,10 +44,14 @@ class TestAdvancedConfig(BusyTestCase):
                 'old': {'active': False}
             }})
 
-            # Should raise BusyError
-            with self.patchout(), self.patcherr():
-                with self.assertRaises(BusyError):
-                    app.parse_run('add', '-q', 'old', 'test task')
+            # An inactive queue isn't a valid queue: the command needs a
+            # valid one, and without a terminal it exits 2 and adds nothing
+            with self.patchout(), self.patcherr() as err:
+                status = app.parse_run('add', '-q', 'old', 'test task')
+            self.assertEqual(status, 2)
+            self.assertIn('invalid queue: Queue old is inactive',
+                          err.getvalue())
+            self.assertEqual(app.storage.queue_names, set())
 
     # def test_queue_active_true_is_default(self):
     #     """Test that queues are active by default (true is default)"""

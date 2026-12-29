@@ -26,6 +26,7 @@ class TestCommandView(BusyTestCase):
         a = Mock()
         a.storage.get_collection.return_value = o
         c = ViewCommand(a, filter=['1'])
+        c.prepare()
         n = c.execute()
         self.assertEqual(n, 'a')
 
@@ -36,6 +37,7 @@ class TestCommandView(BusyTestCase):
         a = Mock()
         a.storage.get_collection.return_value = o
         c = ViewCommand(a, filter=['1-'])
+        c.prepare()
         n = c.execute()
         self.assertEqual(n, 'a\nb\nc')
 
@@ -47,6 +49,7 @@ class TestCommandView(BusyTestCase):
         a.storage.get_collection.return_value = o
         c = ViewCommand(a, fixed='x')
         with self.assertRaises(BusyError):
+            c.prepare()
             c.execute()
 
     def test_from_run(self):
@@ -67,6 +70,7 @@ class TestCommandView(BusyTestCase):
         a = Mock()
         a.storage.get_collection.return_value = o
         c = ViewCommand(a, fixed='val.g', filter=['1'])
+        c.prepare()
         n = c.execute()
         self.assertEqual(n, '7')
 
@@ -77,6 +81,7 @@ class TestCommandView(BusyTestCase):
         a = Mock()
         a.storage.get_collection.return_value = o
         c = ViewCommand(a, fixed='val.g', filter=['1-'])
+        c.prepare()
         n = c.execute()
         self.assertEqual(n, '7\n9\n')
 
@@ -87,6 +92,7 @@ class TestCommandView(BusyTestCase):
         a = Mock()
         a.storage.get_collection.return_value = o
         c = ViewCommand(a, fixed='url', filter=['1'])
+        c.prepare()
         n = c.execute()
         self.assertEqual(n, 'g')
 
@@ -97,6 +103,7 @@ class TestCommandView(BusyTestCase):
         a = Mock()
         a.storage.get_collection.return_value = o
         c = ViewCommand(a, fixed='val.g,val.j', filter=['1'])
+        c.prepare()
         n = c.execute()
         self.assertEqual(n, '1 5')
 
@@ -121,6 +128,7 @@ class TestCommandView(BusyTestCase):
         a = Mock()
         a.storage.get_collection.return_value = o
         c = ViewCommand(a, fixed='tag.f')
+        c.prepare()
         n = c.execute()
         self.assertEqual(n, 'f\n\nf')
 
@@ -142,6 +150,7 @@ class TestCommandView(BusyTestCase):
         a = Mock()
         a.storage.get_collection.return_value = o
         c = ViewCommand(a, fixed='num')
+        c.prepare()
         n = c.execute()
         self.assertEqual(n, '1\n2\n3')
 
@@ -176,5 +185,6 @@ class TestCommandView(BusyTestCase):
         a = Mock()
         a.storage.get_collection.return_value = o
         c = ViewCommand(a)
+        c.prepare()
         n = c.execute()
         self.assertFalse(o.changed)

@@ -1,7 +1,5 @@
 # We're slowly deprecating this command in favour of the view command
 
-from wizlib.parser import WizParser
-
 from busy.command import CollectionCommand
 from busy.util.date_util import absolute_date
 
@@ -18,8 +16,8 @@ class ListCommand(CollectionCommand):
         'done_date': "{:%Y-%m-%d}"
     }
 
-    def handle_vals(self):
-        super().handle_vals()
+    def prepare(self):
+        super().prepare()
         self.named_filters = []
         if self.provided('done_min'):
             def minfunc(i): return i.done_date >= absolute_date(self.done_min)

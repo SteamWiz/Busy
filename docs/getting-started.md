@@ -27,7 +27,7 @@ busy add 'Take a shower'
 Then, when you're ready to start your day, ask Busy what to do first:
 
 ```
-busy
+busy simple
 ```
 
 Returns:
@@ -105,7 +105,7 @@ Let's say you realize that it's not an appropriate task for today, but you want 
 busy defer
 ```
 
-It will ask you to confirm "tomorrow" as the day for deferral. Agree with it for now. The Item will then be moved into the `plan` State with tomorrow's date as the plan date. As usual, Busy will tell you what to do next after deferring that task.
+It will ask when, suggesting "tomorrow", and then ask you to confirm. Agree with both for now. The Item will then be moved into the `plan` State with tomorrow's date as the plan date. As usual, Busy will tell you what to do next after deferring that task.
 
 You can also add tasks directly to your plan for a future date:
 

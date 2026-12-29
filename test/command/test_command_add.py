@@ -25,19 +25,33 @@ class TestCommandAdd(BusyTestCase):
         a.storage.get_collection.return_value \
             = o = TodoCollection([Item.from_markup('#a')])
         c = AddCommand(a, markup="jf")
+        c.prepare()
         c.execute()
         self.assertEqual([str(x) for x in o], ['#a', 'jf'])
         self.assertTrue(o.changed)
 
     def test_add_omitted_markup(self):
-        a = Mock()
-        a.storage.get_collection.return_value = o = \
-            TodoCollection([Item.from_markup('#a')])
-        a.ui.get_text.return_value = 'f'
-        c = AddCommand(a)
-        c.execute()
+        o = TodoCollection([Item.from_markup('#a')])
+        a = BusyApp()
+        a.storage = self.mock_storage(o, PlanCollection(), DoneCollection())
+        with self.patchout(), self.patcherr() as e, self.patch_terminal(), \
+                self.patch_ttyin('f\n'):
+            a.parse_run('add')
+        self.assertIn('Item: ', e.getvalue())
         self.assertEqual([str(x) for x in o], ['#a', 'f'])
         self.assertTrue(o.changed)
+
+    def test_add_omitted_markup_without_terminal(self):
+        o = TodoCollection([Item.from_markup('#a')])
+        a = BusyApp()
+        a.storage = self.mock_storage(o, PlanCollection(), DoneCollection())
+        with self.patchout(), self.patcherr() as e:
+            status = a.parse_run('add')
+        self.assertEqual(status, 2)
+        self.assertIn('missing markup: Item', e.getvalue())
+        self.assertEqual([str(x) for x in o], ['#a'])
+        self.assertFalse(o.changed)
+        a.storage.save.assert_not_called()
 
     def test_from_app(self):
         tc = TodoCollection()
@@ -60,6 +74,7 @@ class TestCommandAdd(BusyTestCase):
 
         tomorrow = date_util.relative_date('tomorrow')
         c = AddCommand(a, markup="new task", when="tomorrow")
+        c.prepare()
         c.execute()
 
         # Verify item was not added to todo collection
@@ -80,6 +95,7 @@ class TestCommandAdd(BusyTestCase):
 
         c = AddCommand(a, markup="new task", when="invalid_date")
         with self.assertRaises(BusyError) as e:
+            c.prepare()
             c.execute()
         self.assertIn('invalid_date', str(e.exception))
 
@@ -109,6 +125,7 @@ class TestCommandAdd(BusyTestCase):
         a.storage = self.mock_storage(o, p)
         c = AddCommand(a, markup='new', when='tomorrow', queue_name='tasks')
         with self.patchday(2023, 6, 7), self.patchtime(2023, 6, 7, 9, 30):
+            c.prepare()
             c.execute()
         self.assertEqual(o[0].elapsed_minutes, 5)
         self.assertEqual(o[0].start_time, datetime(2023, 6, 7, 9, 0))
@@ -125,6 +142,7 @@ class TestCommandAdd(BusyTestCase):
         a.storage = self.mock_storage(o, p)
         c = AddCommand(a, markup='new', when='tomorrow', queue_name='tasks')
         with self.patchday(2023, 6, 7), self.patchtime(2023, 6, 7, 9, 30):
+            c.prepare()
             c.execute()
         self.assertEqual(o[0].elapsed_minutes, 5)
         self.assertIsNone(o[0].start_time)
@@ -137,6 +155,7 @@ class TestCommandAdd(BusyTestCase):
         a.storage = self.mock_storage(o, p)
         c = AddCommand(a, markup='new', queue_name='tasks')
         with self.patchday(2023, 6, 7), self.patchtime(2023, 6, 7, 9, 30):
+            c.prepare()
             c.execute()
         self.assertEqual([x.base for x in o], ['a', 'new'])
         self.assertEqual(o[0].elapsed_minutes, 35)

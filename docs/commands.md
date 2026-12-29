@@ -31,9 +31,9 @@ Commands that make changes:
 
 - filters to designate items to be acted upon, using sequence numbers or tags
 - the `add` command requires markup of the new item instead of filters
-- `--queue` if not the default `tasks` queue
+- `--queue` (`-q`) followed by the name of a queue, if not the default `tasks` queue
 - `--help` to find out which options apply
-- `--yes` to skip confirmation of any command that requires it
+- `--yes` (`-y`) to skip confirmation of any command that requires it (`done`, `defer`, `delete` and `activate`)
 - `--state` to work on Items of a different state (`todo`, `plan`, `done`)
 - `--when` applies to the `defer` and `add` commands
 - `--defer` applies to the `done` command
@@ -55,12 +55,32 @@ For the most part, commands that accept item designations default to only act on
 
 Busy will manage any number of queues, which are entirely separate sets of items. For example, you might have a `shopping` queue for items to buy at the store, and a `movies` queue for films you'd like to watch. The default queue is called `tasks`.
 
-To designate an alternate queue, use the `--queue` or `-q` option. For example:
+To designate an alternate queue, use the `--queue` or `-q` option, followed by the name of the queue. For example:
 
 ```
-busy add --queue shopping -d "Skimmed Milk"
+busy add --queue shopping "Skimmed Milk"
 busy list -q movies
 ```
+
+The option always takes a queue name; `-q` on its own is an error. A queue that's marked inactive in the [configuration](system.md) can't be used.
+
+## Running a command
+
+Busy always needs a command: to see the top item, type `busy simple`. Running `busy` with no command doesn't show anything; it starts Busy's app protocol (below).
+
+If a command needs something you didn't give it, such as the item for `add` or the date for `defer`, Busy asks for it when you're at a terminal. Commands that change items, such as `done` and `delete`, show the items and ask you to confirm; `--yes` skips that. When Busy isn't run from a terminal (in a script, for example), it can't ask, so it prints what's missing to stderr and exits with status 2 without changing anything.
+
+The `edit`, `manage` and `print` commands open an editor or a PDF viewer, so they only work from a terminal.
+
+## The app protocol
+
+Started with no command, as in `busy` or `busy --config ~/work/.busy.yml`, Busy reads requests from stdin and writes responses to stdout, one JSON object per line, until stdin is closed. This is the WizLib app protocol, which lets other programs run Busy's commands. A `describe` request lists the commands and their inputs, and a `run` request runs one command:
+
+```
+{"jsonrpc": "2.0", "id": 1, "method": "run", "params": {"command": "add", "inputs": {"markup": "Phone mom"}}}
+```
+
+Through the protocol, a command that needs more (a missing input, or a confirmation) changes nothing and says what it needs, so the request can be sent again with it. Items selected by sequence number, or by default (the top item), may move before a request is sent again, so such a request gets an error that names the items' IDs instead, to send again with `id:` filters (see [filtering](filtering.md)). The `edit`, `manage` and `print` commands aren't available through the protocol.
 
 ## Ready to get busy?
 

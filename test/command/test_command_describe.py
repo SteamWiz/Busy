@@ -16,6 +16,7 @@ class TestCommandDescribe(BusyTestCase):
         a = Mock()
         a.storage.get_collection.return_value = o
         c = DescribeCommand(a)
+        c.prepare()
         n = c.execute()
         self.assertEqual(n, 'a')
 
@@ -24,6 +25,7 @@ class TestCommandDescribe(BusyTestCase):
         a = Mock()
         a.storage.get_collection.return_value = o
         c = DescribeCommand(a)
+        c.prepare()
         n = c.execute()
         self.assertIsNone(n)
         self.assertEqual(c.status, "")
@@ -35,5 +37,6 @@ class TestCommandDescribe(BusyTestCase):
         s = Mock()
         s.storage.get_collection.return_value = o
         c = DescribeCommand(s, filter=[1, 3])
+        c.prepare()
         n = c.execute()
         self.assertEqual(n.splitlines(), ['a', 'c'])

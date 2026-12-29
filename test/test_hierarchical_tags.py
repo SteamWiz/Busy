@@ -52,10 +52,9 @@ class TestHierarchicalTags(BusyTestCase):
                 },
                 'storage': {'directory': temp_dir}
             }})
-            try:
+            with self.assertFails() as context:
                 a.parse_run('add', '-q', 'a', 'something #c')
-            except BusyError as e:
-                self.assertIn(y, str(e))
+            self.assertIn(y, str(context.exception))
 
     def test_add_invalid_tag_missing(self):
         y = "Queue 'a' requires items with tag 'b' to have exactly one of 'c'"
@@ -66,7 +65,7 @@ class TestHierarchicalTags(BusyTestCase):
                 },
                 'storage': {'directory': temp_dir}
             }})
-            with self.assertRaises(BusyError) as context:
+            with self.assertFails() as context:
                 a.parse_run('add', '-q', 'a', 'something #b')
             self.assertIn(y, str(context.exception))
 
@@ -80,7 +79,7 @@ class TestHierarchicalTags(BusyTestCase):
                 },
                 'storage': {'directory': temp_dir}
             }})
-            with self.assertRaises(BusyError) as context:
+            with self.assertFails() as context:
                 a.parse_run('add', '-q', 'a', 'something #b #c #d')
             self.assertIn(y, str(context.exception))
 
@@ -95,7 +94,7 @@ class TestHierarchicalTags(BusyTestCase):
             }})
             a.parse_run('add', '-q', 'a', 'x')
             with patch('busy.util.edit.edit_text', lambda s, i: 'x #c\n'), \
-                    self.assertRaises(BusyError) as context:
+                    self.assertFails() as context:
                 a.parse_run('edit', '-q', 'a')
             self.assertIn(y, str(context.exception))
 

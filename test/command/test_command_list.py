@@ -19,6 +19,7 @@ class TestCommandList(BusyTestCase):
         s = Mock()
         s.storage.get_collection.return_value = o
         c = ListCommand(s)
+        c.prepare()
         n = c.execute()
         self.assertEqual(n.splitlines()[0], '     1  a')
 
@@ -27,6 +28,7 @@ class TestCommandList(BusyTestCase):
         s = Mock()
         s.storage.get_collection.return_value = o
         c = ListCommand(s)
+        c.prepare()
         n = c.execute()
         self.assertIsNone(n)
         self.assertEqual(c.status, "")
@@ -44,6 +46,7 @@ class TestCommandList(BusyTestCase):
         a.storage = s
         c = ListCommand(
             a, filter=['donemin:2024-07-01'], collection_state='done')
+        c.prepare()
         n = c.execute()
         self.assertEqual(n.splitlines()[0], '     2  2024-07-01  d')
 
@@ -60,6 +63,7 @@ class TestCommandList(BusyTestCase):
         a.storage = s
         c = ListCommand(
             a, filter=['donemax:2024-06-15'], collection_state='done')
+        c.prepare()
         n = c.execute()
         self.assertEqual(n, '     1  2024-06-01  c')
 
@@ -79,6 +83,7 @@ class TestCommandList(BusyTestCase):
         a.storage = s
         c = ListCommand(a, filter=['donemax:2024-07-15',
                         'donemin:2024-06-15'], collection_state='done')
+        c.prepare()
         n = c.execute()
         self.assertEqual(n, '     2  2024-07-01  d')
 
@@ -98,5 +103,6 @@ class TestCommandList(BusyTestCase):
         a.storage = s
         c = ListCommand(a, filter=['planmax:2024-07-15',
                         'planmin:2024-06-15'], collection_state='plan')
+        c.prepare()
         n = c.execute()
         self.assertEqual(n, '     2  2024-07-01  d')

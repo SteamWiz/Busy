@@ -6,21 +6,17 @@ from busy.command import CollectionCommand, MultiCollectionCommand
 from busy.error import BusyError
 from busy.model.item import Item
 
-from wizlib.parser import WizParser
+from wizlib.inputs import Input
 
 
 class ReportCommand(MultiCollectionCommand):
     """Output each item formatted with a Jinja2 template."""
 
     name = 'report'
-
-    @classmethod
-    def add_args(cls, parser: WizParser):
-        super().add_args(parser)
-        parser.add_argument(
-            '--line', '-l',
-            help='Jinja2 template applied to each item, e.g. '
-            '"{{ base }} ({{ tags }})"')
+    line: str = Input(
+        short='l',
+        help='Jinja2 template applied to each item, e.g. '
+        '"{{ base }} ({{ tags }})"')
 
     @CollectionCommand.wrap
     def execute(self):

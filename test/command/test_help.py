@@ -1,6 +1,6 @@
 from inspect import cleandoc
 
-from wizlib.parser import WizHelpAction, WizParser
+from wizlib.inputs import inputs
 
 from busy import BusyApp
 from busy.command import BusyCommand
@@ -10,13 +10,6 @@ from busy.test_case import BusyTestCase
 def commands():
     """Every command class users can run"""
     return sorted(BusyCommand.family_members('name'), key=lambda c: c.name)
-
-
-def own_actions(cls):
-    """Arguments the class's add_args() adds, except --help"""
-    parser = WizParser()
-    cls.add_args(parser)
-    return [a for a in parser._actions if not isinstance(a, WizHelpAction)]
 
 
 class TestHelp(BusyTestCase):
@@ -32,13 +25,13 @@ class TestHelp(BusyTestCase):
                 self.assertTrue(doc and doc.strip(),
                                 f"{cls.__name__} has no docstring")
 
-    def test_every_argument_has_help(self):
+    def test_every_input_has_help(self):
         for cls in commands():
-            for action in own_actions(cls):
-                with self.subTest(command=cls.name, arg=action.dest):
+            for input in inputs(cls).values():
+                with self.subTest(command=cls.name, input=input.name):
                     self.assertTrue(
-                        action.help and action.help.strip(),
-                        f"{cls.__name__} argument {action.dest} has no help")
+                        input.help and input.help.strip(),
+                        f"{cls.__name__} input {input.name} has no help")
 
     def test_help_shows_docstring(self):
         app = BusyApp()
@@ -57,7 +50,8 @@ class TestHelp(BusyTestCase):
         self.assertIn('--when', out.getvalue())
         self.assertIn('Plan the new item', out.getvalue())
 
-    def test_description_not_overwritten(self):
-        parser = WizParser(description='Already set')
-        BusyCommand.family_member('name', 'simple').add_args(parser)
-        self.assertEqual(parser.description, 'Already set')
+    def test_confirming_command_help_shows_yes(self):
+        app = BusyApp()
+        with self.patchout() as out, self.patcherr():
+            app.parse_run('done', '--help')
+        self.assertIn('--yes', out.getvalue())

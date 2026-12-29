@@ -21,6 +21,7 @@ class TestCommandActivate(BusyTestCase):
         a.storage = self.mock_storage(o, p)
         c = ActivateCommand(a, yes=True, queue_name='r')
         with patch('busy.util.date_util.today', lambda: date(2023, 6, 7)):
+            c.prepare()
             c.execute()
         self.assertEqual([str(x) for x in o], ['a', 'b', 'c'])
         self.assertEqual([str(x) for x in p], ['d'])
@@ -38,6 +39,7 @@ class TestCommandActivate(BusyTestCase):
         a.storage = self.mock_storage(o, p)
         c = ActivateCommand(a, yes=True, filter=[1, '3'], queue_name='s')
         with patch('busy.util.date_util.today', lambda: date(2023, 6, 7)):
+            c.prepare()
             c.execute()
         self.assertEqual([str(x) for x in o], ['a', 'c', 'e'])
         self.assertEqual([str(x) for x in p], ['d'])
@@ -56,6 +58,7 @@ class TestCommandActivate(BusyTestCase):
         a.storage = self.mock_storage(o, p)
         c = ActivateCommand(a, queue_name='n', yes=True)
         with self.patchday(2023, 6, 7):
+            c.prepare()
             c.execute()
         self.assertEqual([str(x) for x in o], ['a'])
         self.assertEqual([str(x) for x in p], ['c', 'e'])
@@ -70,6 +73,7 @@ class TestCommandActivate(BusyTestCase):
         a.storage = self.mock_storage(o, p)
         c = ActivateCommand(a, yes=True, queue_name='tasks')
         with self.patchday(2023, 6, 7), self.patchtime(2023, 6, 7, 9, 30):
+            c.prepare()
             c.execute()
         self.assertEqual([x.base for x in o], ['a', 'b', 'c'])
         self.assertEqual(o[0].elapsed_minutes, 5)
@@ -84,6 +88,7 @@ class TestCommandActivate(BusyTestCase):
         a.storage = self.mock_storage(o, p)
         c = ActivateCommand(a, yes=True, queue_name='tasks')
         with self.patchday(2023, 6, 7), self.patchtime(2023, 6, 7, 9, 30):
+            c.prepare()
             c.execute()
         self.assertEqual(o[0].elapsed_minutes, 5)
         self.assertIsNone(o[0].start_time)
@@ -97,6 +102,7 @@ class TestCommandActivate(BusyTestCase):
         a.storage = self.mock_storage(o, p)
         c = ActivateCommand(a, yes=True, queue_name='tasks')
         with self.patchday(2023, 6, 7), self.patchtime(2023, 6, 7, 9, 30):
+            c.prepare()
             c.execute()
         self.assertEqual([x.base for x in o], ['c', 'd'])
         self.assertEqual(o[0].start_time, datetime(2023, 6, 7, 9, 30))

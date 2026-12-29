@@ -1,61 +1,20 @@
 from datetime import datetime
 from functools import cached_property
 from importlib import import_module
-from inspect import cleandoc
+import json
 
 from wizlib.command import WizCommand
-from wizlib.parser import WizParser
-from wizlib.ui import Choice, Chooser
-from wizlib.command import CommandCancellation
+from wizlib.inputs import Input
 
 from busy.model.collection import Collection
 from busy.error import BusyError
 from busy.model.configured import ConfiguredQueue
+from busy.storage.file_storage import QUEUE_NAME_RULE, is_valid_queue_name
+from busy.util.selector import is_positional
 
 
 class BusyCommand(WizCommand):
     """Base for all Busy commands."""
-
-    default = 'simple'
-
-    @classmethod
-    def add_args(cls, parser: WizParser):
-        super().add_args(parser)
-        cls.add_description(parser)
-
-    @classmethod
-    def add_description(cls, parser: WizParser):
-        """Show the command's own docstring at the top of its --help"""
-        doc = cls.__dict__.get('__doc__')
-        if doc and not parser.description:
-            parser.description = cleandoc(doc)
-
-    # TODO: Move to wizlib
-    @staticmethod
-    def add_yes_arg(parser: WizParser):
-        parser.add_argument('--yes', '-y', action='store_true', default=None,
-                            help='Skip the confirmation prompt and go ahead')
-
-    # TODO: Move to wizlib
-    def confirm(self, verb, *other_actions):
-        """Ensure that a command is confirmed by the user"""
-        if self.provided('yes'):
-            return self.yes
-        else:
-            def cancel():
-                raise CommandCancellation('Cancelled')
-            chooser = Chooser(f"{verb}?", 'OK', [
-                Choice('OK', '\n', True),
-                Choice('cancel', 'c', cancel)
-            ])
-            for action in other_actions:
-                name = action.name if hasattr(action, 'name') else 'other'
-                key = action.key if hasattr(action, 'key') else 'o'
-                chooser.add_choice(name, key, action)
-            choice = self.app.ui.get_option(chooser)
-            if type(choice) is bool:
-                self.yes = choice
-            return choice
 
 
 QUEUE_HELP = "Name of the queue to work on (default: tasks)"
@@ -67,13 +26,17 @@ FILTER_HELP = ("Which items to act on: sequence numbers (3), ranges (2-5, "
                "donemin:/donemax: with a date). Each command has its own "
                "default selection")
 
+STATE_HELP = ("Which collection of the queue to work on: todo (current "
+              "items), plan (deferred to a date) or done (finished)")
+
 
 class QueueCommand(BusyCommand):
     """Base for commands that work on the default collection of one queue"""
 
-    queue_name: str = 'tasks'
+    queue_name: str = Input('tasks', name='queue', short='q',
+                            help=QUEUE_HELP)
+    filter: list[str] = Input(positional=True, help=FILTER_HELP)
     collection_state: str = 'todo'
-    filter: list = None
     default_filter = [1]
     named_filters: list = []
     is_writer = False
@@ -134,13 +97,6 @@ class QueueCommand(BusyCommand):
             result += f" ({self.time_value(elapsed)})"
         return result
 
-    @classmethod
-    def add_args(cls, parser: WizParser):
-        super().add_args(parser)
-        parser.add_argument('--queue', '-q', default='tasks', nargs='?',
-                            dest='queue_name', help=QUEUE_HELP)
-        parser.add_argument('filter', nargs="*", help=FILTER_HELP)
-
     @cached_property
     def queue(self):
         """The object holding the Queue configuration including tag
@@ -157,15 +113,51 @@ class QueueCommand(BusyCommand):
         return self.queue_name == 'tasks' and \
             self.is_writer
 
-    def handle_vals(self):
-        """Apply default filter and stop the timer"""
-        super().handle_vals()
-        self.queue.validate_is_active()
-        # self.validate_queue_active()
+    def prepare(self):
+        """Check the queue, apply the default filter and stop the timer (in
+        memory only; nothing is saved until execute()). On the CLI it may
+        run again with new inputs, so it starts afresh."""
+        super().prepare()
+        for cached in ('queue', '_collection'):
+            self.__dict__.pop(cached, None)
+        if not self.queue_name:
+            self.need('queue_name', 'invalid', 'A queue name is required')
+            return
+        if not is_valid_queue_name(self.queue_name):
+            self.need('queue_name', 'invalid',
+                      f"Invalid queue name '{self.queue_name}': " +
+                      QUEUE_NAME_RULE)
+            return
+        try:
+            self.queue.validate_is_active()
+        except BusyError as error:
+            self.need('queue_name', 'invalid', str(error))
+            return
         if not self.provided('filter'):
             self.filter = self.default_filter
         if self.is_timed:
             self.stop_current_task_timer()
+
+    @property
+    def by_id_filter(self):
+        """The selected items as id: filters, for selecting them again
+        stably"""
+        return [f"id:{i.id}" for i in self.selected_items if i.id]
+
+    def check_position(self):
+        """If the filter selects by position (sequence numbers, ranges or a
+        default such as the top item), mark the selection as positional, so
+        that a protocol request that needs more gets the incomplete error,
+        with a message naming the items' IDs, instead of needs"""
+        if is_positional(self.complete_filter):
+            ids = self.by_id_filter
+            if ids:
+                message = 'Selected by position; resubmit with filter ' + \
+                    json.dumps(ids)
+            else:
+                message = 'Selected by position; resubmit with stable ' + \
+                    'references'
+            self.by_position(message)
 
     # We use a crude system for measuring elapsed time, which involves setting
     # the start_time and elapased_minutes values on the first item in the tasks
@@ -215,18 +207,9 @@ class CollectionCommand(QueueCommand):
     """Base for commands that work on a user-specified collection"""
 
     states = ['done', 'todo', 'plan']
-
-    @classmethod
-    def add_args(cls, parser: WizParser):
-        super().add_args(parser)
-        help = "Which collection of the queue to work on: todo (current " \
-            "items), plan (deferred to a date) or done (finished)"
-        if 'multi' in cls.states:
-            help += "; multi combines all three, for reading only"
-        help += " (default: todo)"
-        parser.add_argument(
-            '--state', '-s', action='store', default='todo',
-            dest='collection_state', choices=cls.states, help=help)
+    collection_state: str = Input(
+        'todo', name='state', short='s', choices=states,
+        help=STATE_HELP + " (default: todo)")
 
 
 class MultiCollectionCommand(CollectionCommand):
@@ -235,6 +218,10 @@ class MultiCollectionCommand(CollectionCommand):
     must be read-only."""
 
     states = ['done', 'todo', 'plan', 'multi']
+    collection_state: str = Input(
+        'todo', name='state', short='s', choices=states,
+        help=STATE_HELP + "; multi combines all three, for reading only " +
+        "(default: todo)")
     default_filter = []
 
     @property

@@ -20,5 +20,6 @@ class TestCommandQueues(BusyTestCase):
             a = Mock()
             a.storage = FileStorage(t)
             c = QueuesCommand(a)
+            c.prepare()
             r = c.execute()
             self.assertEqual(r, 'foo\ntasks')
