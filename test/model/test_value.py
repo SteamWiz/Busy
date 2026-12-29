@@ -32,5 +32,6 @@ class TestValue(BusyTestCase):
         d = DoneCollection([i])
         a.storage = self.mock_storage(TodoCollection(), PlanCollection(), d)
         c = ListCommand(a, collection_state='done')
+        c.prepare()
         c.execute()
         self.assertEqual(c.status, '1 item (0h45m)')

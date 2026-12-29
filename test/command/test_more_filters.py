@@ -18,6 +18,7 @@ class TestMoreFilters(BusyTestCase):
         a.storage = s
         c = ViewCommand(
             a, filter=['val:x6'])
+        c.prepare()
         n = c.execute()
         self.assertEqual(len(n), 1)
         self.assertEqual(n.splitlines()[0], 'c')
@@ -31,6 +32,7 @@ class TestMoreFilters(BusyTestCase):
         a.storage = s
         c = ViewCommand(
             a, filter=['val:x6'])
+        c.prepare()
         n = c.execute()
         self.assertEqual(len(n), 1)
         self.assertEqual(n.splitlines()[0], 'c')
@@ -44,6 +46,7 @@ class TestMoreFilters(BusyTestCase):
         a.storage = s
         c = ViewCommand(
             a, filter=['val:x6', 'val:y2'])
+        c.prepare()
         n = c.execute()
         self.assertEqual(len(n), 1)
         self.assertEqual(n.splitlines()[0], 'c')
@@ -56,6 +59,7 @@ class TestMoreFilters(BusyTestCase):
         a = Mock()
         a.storage = s
         c = ViewCommand(a, filter=['grep:reconcile'])
+        c.prepare()
         n = c.execute()
         self.assertEqual(n.splitlines(), ['Reconcile Chase Visa'])
 
@@ -67,6 +71,7 @@ class TestMoreFilters(BusyTestCase):
         a = Mock()
         a.storage = s
         c = ViewCommand(a, filter=['grep:RECONCILE'])
+        c.prepare()
         n = c.execute()
         self.assertEqual(n.splitlines(), ['Reconcile Chase Visa'])
 
@@ -78,5 +83,6 @@ class TestMoreFilters(BusyTestCase):
         a = Mock()
         a.storage = s
         c = ViewCommand(a, filter=['grep:reconcile'])
+        c.prepare()
         n = c.execute()
         self.assertIsNone(n)

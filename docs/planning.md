@@ -14,7 +14,7 @@ There are two ways to add items to your plan:
 - Using the `defer` command to move existing items from the `todo` collection to the `plan` collection
 - Using the `add` command with a `--when` option to create new items directly in the `plan` collection
 
-In the `done` command, the date can be specified using the `--defer` option (or by inputting a value after issuing the command). If the option is omitted, then the date can be provided as input during confirmation.
+In the `done` command, the date can be specified using the `--defer` option. If the option is omitted, the item's repeat value (if any) is used; otherwise the item is marked done without a new plan. In the `defer` command, the date is specified using the `--when` option; if it's omitted and the items have no repeat value, Busy asks for it, suggesting tomorrow.
 
 The date may take any of the following forms:
 

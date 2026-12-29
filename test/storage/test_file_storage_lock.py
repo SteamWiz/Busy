@@ -101,7 +101,7 @@ class TestFileStorageLock(BusyTestCase):
             app = self.app(t, busy_lock_timeout=0.2)
             with held_lock(t):
                 with self.patchout(), self.patcherr():
-                    with self.assertRaises(BusyError):
+                    with self.assertFails():
                         app.parse_run('add', 'a')
             self.assertFalse((Path(t) / 'tasks.todo.psv').exists())
 
@@ -110,7 +110,7 @@ class TestFileStorageLock(BusyTestCase):
             app = self.app(t, busy_lock_timeout=0.2)
             with held_lock(t):
                 with self.patchout(), self.patcherr():
-                    with self.assertRaises(BusyError):
+                    with self.assertFails():
                         app.parse_run('list')
 
     def test_timeout_exits_nonzero(self):

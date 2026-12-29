@@ -1,31 +1,25 @@
-
-from wizlib.parser import WizParser
-
 from busy.command import CollectionCommand
 
 
 class DeleteCommand(CollectionCommand):
     """Permanently remove items from a queue, by default the top one."""
 
-    yes: bool = None
     name = 'delete'
     key = 'd'
     default_filter = [1]
     is_writer = True
+    confirms = True
 
-    @classmethod
-    def add_args(cls, parser: WizParser):
-        super().add_args(parser)
-        cls.add_yes_arg(parser)
-
-    def handle_vals(self):
-        super().handle_vals()
+    def prepare(self):
+        super().prepare()
+        if self.issues:
+            return
         if self.selected_indices:
-            items = self.selected_items
-            self.app.ui.send('\n'.join([str(i) for i in items]))
-            self.confirm(f"Delete {self.summarize()}")
+            self.check_position()
+            self.confirm(f"Delete {self.summarize()}?",
+                         preview=[str(i) for i in self.selected_items])
 
-    # Assume the indices have been already set, before confirmation.
+    # The indices were selected in prepare(), before confirmation.
 
     @CollectionCommand.wrap
     def execute(self):

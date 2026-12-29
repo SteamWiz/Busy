@@ -20,6 +20,7 @@ class TestCommandDump(BusyTestCase):
         app = Mock()
         app.storage.get_collection.return_value = collection
         command = DumpCommand(app, filter=['1'])
+        command.prepare()
         result = command.execute()
 
         data = yaml.safe_load(result)
@@ -35,6 +36,7 @@ class TestCommandDump(BusyTestCase):
         app = Mock()
         app.storage.get_collection.return_value = collection
         command = DumpCommand(app, filter=['1'])
+        command.prepare()
         result = command.execute()
 
         data = yaml.safe_load(result)
@@ -55,6 +57,7 @@ class TestCommandDump(BusyTestCase):
         app = Mock()
         app.storage.get_collection.return_value = collection
         command = DumpCommand(app, filter=['1'])
+        command.prepare()
         result = command.execute()
 
         data = yaml.safe_load(result)
@@ -120,6 +123,7 @@ class TestCommandDump(BusyTestCase):
         app = Mock()
         app.storage.get_collection.return_value = collection
         command = DumpCommand(app, filter=['1-'])
+        command.prepare()
         result = command.execute()
 
         data = yaml.safe_load(result)
@@ -135,6 +139,7 @@ class TestCommandDump(BusyTestCase):
         app = Mock()
         app.storage.get_collection.return_value = collection
         command = DumpCommand(app, filter=['1'])
+        command.prepare()
         result = command.execute()
 
         data = yaml.safe_load(result)
@@ -155,6 +160,7 @@ class TestCommandDump(BusyTestCase):
         app = Mock()
         app.storage.get_collection.return_value = collection
         command = DumpCommand(app, filter=['2'])  # Only second item
+        command.prepare()
         result = command.execute()
 
         data = yaml.safe_load(result)
@@ -201,6 +207,7 @@ class TestCommandDump(BusyTestCase):
         app = Mock()
         app.storage.get_collection.return_value = collection
         command = DumpCommand(app, filter=['1'])
+        command.prepare()
         result = command.execute()
 
         data = yaml.safe_load(result)
@@ -214,6 +221,7 @@ class TestCommandDump(BusyTestCase):
         app = Mock()
         app.storage.get_collection.return_value = collection
         command = DumpCommand(app, filter=['1'])
+        command.prepare()
         result = command.execute()
 
         # Should not raise exception
@@ -249,6 +257,7 @@ class TestCommandDump(BusyTestCase):
         app = Mock()
         app.storage.get_collection.return_value = collection
         command = DumpCommand(app, filter=['1'])
+        command.prepare()
         result = command.execute()
 
         data = yaml.safe_load(result)

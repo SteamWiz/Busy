@@ -1,5 +1,3 @@
-from wizlib.parser import WizParser
-
 from busy.command import QueueCommand
 from busy.util import date_util
 
@@ -12,26 +10,20 @@ class ActivateCommand(QueueCommand):
     """Move planned items back onto the todo list, by default everything
     planned for today or earlier."""
 
-    timing: str = ""
-    yes: bool = None
     collection_state: str = 'plan'
     name = 'activate'
     default_filter = [is_today_or_earlier]
     is_writer = True
+    confirms = True
 
-    @classmethod
-    def add_args(cls, parser: WizParser):
-        super().add_args(parser)
-        # parser.add_argument('--timing', '-t', default='today')
-        cls.add_yes_arg(parser)
-
-    def handle_vals(self):
-        super().handle_vals()
+    def prepare(self):
+        super().prepare()
+        if self.issues:
+            return
         if self.selection:
-            if not self.provided('yes'):
-                self.app.ui.send(self.selected_items_list)
-                intro = f"Activate {self.summarize()}"
-                self.confirm(intro)
+            self.check_position()
+            self.confirm(f"Activate {self.summarize()}?",
+                         preview=self.selected_items_list)
 
     # Activated items are appended to the end of the todo list, so the top
     # item usually doesn't change. Only touch the timer when it does, so the

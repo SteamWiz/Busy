@@ -58,6 +58,13 @@ class Selector:
         return [i for i, t in enumeration if self.hit(i, t, count)]
 
 
+def is_positional(args):
+    """Do the filter arguments select anything by position (a sequence
+    number or a range), which changes when the collection changes?"""
+    return any(NumberCriterium.match(a) or RangeCriterium.match(a)
+               for a in args)
+
+
 class NumberCriterium:
 
     index = True

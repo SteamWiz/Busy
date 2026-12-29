@@ -19,6 +19,7 @@ class TestCommandEdit(BusyTestCase):
         a.storage.get_collection.return_value = o
         with patch('busy.util.edit.edit_text', lambda s, i: 'b\n'):
             c = EditOneItemCommand(a, queue_name='n')
+            c.prepare()
             c.execute()
         self.assertEqual([str(x) for x in o], ['b'])
         self.assertTrue(o.changed)
@@ -33,6 +34,7 @@ class TestCommandEdit(BusyTestCase):
                    lambda s, i: 'notadate|foo\n'):
             c = EditOneItemCommand(a, queue_name='n', state='plan')
             with self.assertRaises(BusyError):
+                c.prepare()
                 c.execute()
         self.assertEqual([str(x) for x in o], ['a'])
         self.assertEqual(o[0].plan_date, date(2026, 1, 1))
@@ -47,6 +49,7 @@ class TestCommandEdit(BusyTestCase):
         with patch('busy.util.edit.edit_text',
                    lambda s, i: '2026-02-03|foo\n'):
             c = EditOneItemCommand(a, queue_name='n', state='plan')
+            c.prepare()
             c.execute()
         self.assertEqual([str(x) for x in o], ['foo'])
         self.assertEqual(o[0].plan_date, date(2026, 2, 3))

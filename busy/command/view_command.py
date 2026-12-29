@@ -8,7 +8,7 @@ from busy.command import CollectionCommand, MultiCollectionCommand
 from busy.error import BusyError
 from busy.model.item import FORMATTABLE_FIELDS, Item
 
-from wizlib.parser import WizParser
+from wizlib.inputs import Input
 
 VALID_FIELDS = {'num'} | FORMATTABLE_FIELDS
 
@@ -18,30 +18,24 @@ class ViewCommand(MultiCollectionCommand):
     fixed columns or through a template."""
 
     name = 'view'
-    unique: bool = False
-
-    @classmethod
-    def add_args(cls, parser: WizParser):
-        super().add_args(parser)
-        formats = parser.add_mutually_exclusive_group()
-        formats.add_argument(
-            '--fixed', '-f',
-            help='Comma-separated fields to output in aligned columns, e.g. '
-            'num,base,tags')
-        formats.add_argument(
-            '--format', '-t',
-            help='Python str.format template for each item, e.g. '
-            '"{base} {tags}"')
-        formats.add_argument(
-            '--jinja', '-j',
-            help='Path to a Jinja2 template file, rendered once with all the '
-            'items')
-        formats.add_argument(
-            '--list', '-i', action='store_true',
-            help='Show each item with its sequence number')
-        parser.add_argument(
-            '--unique', '-u', action='store_true',
-            help='Leave out near-duplicate items, keeping the last of each')
+    fixed: str = Input(
+        short='f', group='format',
+        help='Comma-separated fields to output in aligned columns, e.g. '
+        'num,base,tags')
+    format: str = Input(
+        short='t', group='format',
+        help='Python str.format template for each item, e.g. '
+        '"{base} {tags}"')
+    jinja: str = Input(
+        short='j', group='format',
+        help='Path to a Jinja2 template file, rendered once with all the '
+        'items')
+    list: bool = Input(
+        short='i', group='format',
+        help='Show each item with its sequence number')
+    unique: bool = Input(
+        short='u',
+        help='Leave out near-duplicate items, keeping the last of each')
 
     @CollectionCommand.wrap
     def execute(self):

@@ -12,6 +12,8 @@ from busy.model.configured import ConfiguredQueue
 
 
 class BusyApp(WizApp):
+    """Escape from overwhelm and stay focused all day"""
+
     base = BusyCommand
     name = "busy"
     handlers = [UIHandler, ConfigHandler]
@@ -52,11 +54,16 @@ class BusyApp(WizApp):
         else:
             return ConfiguredQueue(name)
 
+    def cleanup(self):
+        """Release the storage lock at the end of every command, even if it
+        failed, was cancelled or needed more before saving"""
+        if 'storage' in self.__dict__:
+            self.storage.release()
+
     def run(self, **vals):
-        """Run a command, making sure the storage lock is released afterward
-        even if the command failed or was cancelled before saving"""
+        """Run a command from the command line, releasing the storage lock
+        afterward even if the command couldn't be found"""
         try:
             return super().run(**vals)
         finally:
-            if 'storage' in self.__dict__:
-                self.storage.release()
+            self.cleanup()

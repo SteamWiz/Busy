@@ -41,8 +41,7 @@ class TestStateOption(BusyTestCase):
             Item.from_markup('f', state='plan', plan_date=date(2023, 6, 8))])
         a = BusyApp()
         a.storage = self.mock_storage(o, p, d)
-        with self.patchout(), self.patcherr(), \
-                self.assertRaises(BusyError):
+        with self.patchout(), self.patcherr(), self.assertFails():
             a.parse_run('view', '1-', '--state', 'multi')
 
     def test_multi_states_returns_all_with_no_filter(self):

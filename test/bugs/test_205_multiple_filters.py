@@ -31,6 +31,7 @@ class TestBug205MultipleFilters(BusyTestCase):
         )
         c = ViewCommand(a, filter=['internal+main', 'grep:insurance'])
         with self.patchout(), self.patcherr():
+            c.prepare()
             n = c.execute()
         lines = n.splitlines()
         self.assertEqual(len(lines), 2)
@@ -46,6 +47,7 @@ class TestBug205MultipleFilters(BusyTestCase):
         )
         c = ViewCommand(a, filter=['internal+main', 'grep:insurance'])
         with self.patchout(), self.patcherr():
+            c.prepare()
             n = c.execute()
         lines = n.splitlines()
         self.assertEqual(len(lines), 3)
@@ -58,6 +60,7 @@ class TestBug205MultipleFilters(BusyTestCase):
         )
         c = ViewCommand(a, filter=['grep:insurance'])
         with self.patchout(), self.patcherr():
+            c.prepare()
             n = c.execute()
         lines = n.splitlines()
         self.assertEqual(len(lines), 1)

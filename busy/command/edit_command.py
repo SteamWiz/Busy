@@ -1,5 +1,3 @@
-
-
 from busy.command import CollectionCommand
 from busy.util.edit import edit_items
 
@@ -8,6 +6,9 @@ class EditorCommandBase(CollectionCommand):
     """Base for commands that open items in a text editor."""
 
     is_writer = True
+
+    # Opens an editor, so it needs a person at a terminal
+    interactive = True
 
     @CollectionCommand.wrap
     def execute(self):

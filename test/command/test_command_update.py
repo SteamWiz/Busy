@@ -17,6 +17,7 @@ class TestCommandUpdate(BusyTestCase):
         a = Mock()
         a.storage.get_collection.return_value = o
         c = UpdateCommand(a, filter=[1], add_tags=['x'])
+        c.prepare()
         c.execute()
         self.assertIn('x', o[0].tags)
         self.assertNotIn('x', o[1].tags)
@@ -27,6 +28,7 @@ class TestCommandUpdate(BusyTestCase):
         a = Mock()
         a.storage.get_collection.return_value = o
         c = UpdateCommand(a, filter=[1], add_tags=['x'])
+        c.prepare()
         c.execute()
         self.assertEqual(o[0].tags, {'x'})
         self.assertTrue(o.changed)
@@ -36,6 +38,7 @@ class TestCommandUpdate(BusyTestCase):
         a = Mock()
         a.storage.get_collection.return_value = o
         c = UpdateCommand(a, filter=[1], add_tags=['x', 'y'])
+        c.prepare()
         c.execute()
         self.assertIn('x', o[0].tags)
         self.assertIn('y', o[0].tags)
@@ -50,6 +53,7 @@ class TestCommandUpdate(BusyTestCase):
         a = Mock()
         a.storage.get_collection.return_value = o
         c = UpdateCommand(a, filter=['p'], add_tags=['q'])
+        c.prepare()
         c.execute()
         self.assertIn('q', o[0].tags)
         self.assertNotIn('q', o[1].tags)
@@ -76,6 +80,7 @@ class TestCommandUpdate(BusyTestCase):
         a = Mock()
         a.storage.get_collection.return_value = o
         c = UpdateCommand(a, filter=[1], remove_tags=['x'])
+        c.prepare()
         c.execute()
         self.assertNotIn('x', o[0].tags)
         self.assertIn('x', o[1].tags)
@@ -86,6 +91,7 @@ class TestCommandUpdate(BusyTestCase):
         a = Mock()
         a.storage.get_collection.return_value = o
         c = UpdateCommand(a, filter=[1], remove_tags=['x'])
+        c.prepare()
         c.execute()
         self.assertNotIn('x', o[0].tags)
         self.assertTrue(o.changed)
@@ -99,6 +105,7 @@ class TestCommandUpdate(BusyTestCase):
         a = Mock()
         a.storage.get_collection.return_value = o
         c = UpdateCommand(a, filter=['p'], remove_tags=['x'])
+        c.prepare()
         c.execute()
         self.assertNotIn('x', o[0].tags)
         self.assertIn('x', o[1].tags)
@@ -125,6 +132,7 @@ class TestCommandUpdate(BusyTestCase):
         a = Mock()
         a.storage.get_collection.return_value = o
         c = UpdateCommand(a, filter=[1], set_vals=['x42'])
+        c.prepare()
         c.execute()
         self.assertEqual(o[0].vals.get('x'), '42')
         self.assertNotIn('x', o[1].vals)
@@ -135,6 +143,7 @@ class TestCommandUpdate(BusyTestCase):
         a = Mock()
         a.storage.get_collection.return_value = o
         c = UpdateCommand(a, filter=[1], set_vals=['x99'])
+        c.prepare()
         c.execute()
         self.assertEqual(o[0].vals.get('x'), '99')
         self.assertTrue(o.changed)
@@ -144,6 +153,7 @@ class TestCommandUpdate(BusyTestCase):
         a = Mock()
         a.storage.get_collection.return_value = o
         c = UpdateCommand(a, filter=[1], set_vals=['x1', 'y2'])
+        c.prepare()
         c.execute()
         self.assertEqual(o[0].vals.get('x'), '1')
         self.assertEqual(o[0].vals.get('y'), '2')
@@ -158,6 +168,7 @@ class TestCommandUpdate(BusyTestCase):
         a = Mock()
         a.storage.get_collection.return_value = o
         c = UpdateCommand(a, filter=['p'], set_vals=['x5'])
+        c.prepare()
         c.execute()
         self.assertEqual(o[0].vals.get('x'), '5')
         self.assertNotIn('x', o[1].vals)

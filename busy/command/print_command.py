@@ -1,6 +1,4 @@
-
-
-from wizlib.parser import WizParser
+from wizlib.inputs import Input
 
 from busy.command import CollectionCommand
 from busy.util.checklist import Checklist
@@ -9,17 +7,15 @@ from busy.util.checklist import Checklist
 class PrintCommand(CollectionCommand):
     """Make a printable PDF checklist of items, by default all of them."""
 
-    full: bool = False
+    long: bool = Input(
+        short='l',
+        help='Print the full BusyML markup of each item instead of just its '
+        'text')
     default_filter = ["1-"]
     name = "print"
 
-    @classmethod
-    def add_args(cls, parser: WizParser):
-        super().add_args(parser)
-        parser.add_argument(
-            '--long', '-l', action='store_true',
-            help='Print the full BusyML markup of each item instead of just '
-            'its text')
+    # Opens the PDF in a viewer, so it needs a person at a terminal
+    interactive = True
 
     @CollectionCommand.wrap
     def execute(self):  # pragma: nocover
