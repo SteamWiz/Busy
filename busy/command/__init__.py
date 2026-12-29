@@ -9,6 +9,7 @@ from wizlib.inputs import Input
 from busy.model.collection import Collection
 from busy.error import BusyError
 from busy.model.configured import ConfiguredQueue
+from busy.storage.file_storage import QUEUE_NAME_RULE, is_valid_queue_name
 from busy.util.selector import is_positional
 
 
@@ -121,6 +122,11 @@ class QueueCommand(BusyCommand):
             self.__dict__.pop(cached, None)
         if not self.queue_name:
             self.need('queue_name', 'invalid', 'A queue name is required')
+            return
+        if not is_valid_queue_name(self.queue_name):
+            self.need('queue_name', 'invalid',
+                      f"Invalid queue name '{self.queue_name}': " +
+                      QUEUE_NAME_RULE)
             return
         try:
             self.queue.validate_is_active()

@@ -74,6 +74,17 @@ class TestCLI(BusyTestCase):
         self.assertEqual(status, 2)
         self.assertIn('invalid queue: A queue name is required', err)
 
+    def test_queue_name_must_match_pattern(self):
+        for name in ('../escaped', 'a b.c', 'a/b'):
+            with self.subTest(name=name):
+                status, out, err = self.start('add', '-q', name, 'x')
+                self.assertEqual(status, 2)
+                self.assertIn(f"invalid queue: Invalid queue name '{name}': "
+                              "letters, digits and hyphens only", err)
+        self.assertEqual(sorted(p.name for p in self.dir.iterdir()),
+                         ['busy.yml'])
+        self.assertFalse((self.dir.parent / 'escaped.todo.psv').exists())
+
     # Interactive commands work on the CLI
 
     def test_edit_on_cli(self):

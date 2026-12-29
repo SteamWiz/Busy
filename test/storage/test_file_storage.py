@@ -7,6 +7,7 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import patch
 
+from busy.error import BusyError
 from busy.model.collection import Collection
 from busy.model.item import Item
 from busy.storage.file_storage import FileStorage
@@ -27,6 +28,15 @@ class TestFileStorage(TestCase):
             s = FileStorage(t)
             c = s.get_collection('tasks')
             self.assertEqual(c[0].markup, 'a')
+
+    def test_invalid_queue_name_refused(self):
+        with TemporaryDirectory() as t:
+            s = FileStorage(Path(t) / 'data')
+            for name in ('../escaped', 'a b.c', '', None):
+                with self.subTest(name=name):
+                    with self.assertRaises(BusyError):
+                        s.get_collection(name)
+            self.assertEqual(list(Path(t).iterdir()), [Path(t) / 'data'])
 
     def test_write_collection(self):
         with TemporaryDirectory() as t:

@@ -249,6 +249,24 @@ class TestProtocol(BusyTestCase):
                 {'input': 'queue', 'problem': 'invalid',
                  'message': 'A queue name is required'}], name)
 
+    def test_queue_name_must_match_pattern(self):
+        names = ('../escaped', 'a b.c', 'a/b', '.hidden', 'x.todo')
+        r = self.session(*[run(i, 'add', {'markup': 'x', 'queue': n})
+                           for i, n in enumerate(names)])
+        for id, name in enumerate(names):
+            self.assertEqual(r[id]['result']['issues'], [
+                {'input': 'queue', 'problem': 'invalid',
+                 'message': f"Invalid queue name '{name}': "
+                 "letters, digits and hyphens only"}], name)
+        self.assertEqual(list(self.dir.iterdir()), [])
+        self.assertFalse((self.dir.parent / 'escaped.todo.psv').exists())
+
+    def test_queue_name_with_hyphen_and_digits(self):
+        r = self.session(run(1, 'add', {'markup': 'x', 'queue': 'Q-2'}),
+                         run(2, 'queues'))
+        self.assertEqual(r[1]['result']['outcome'], 'ok')
+        self.assertIn('Q-2', r[2]['result']['result'])
+
     def test_queue_inactive_invalid(self):
         r = self.session(run(1, 'add', {'markup': 'a', 'queue': 'old'}),
                          queues={'old': False})

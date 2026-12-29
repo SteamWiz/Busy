@@ -14,7 +14,18 @@ from busy.storage import Storage
 from busy.util.identifier import Identifier
 
 STATES = Collection.family_attrs('state')
-RE_QUEUE = re.compile(f"([a-zA-Z0-9\\-]+)\\.({'|'.join(STATES)})\\.psv")
+QUEUE_NAME = "[a-zA-Z0-9\\-]+"
+RE_QUEUE_NAME = re.compile(QUEUE_NAME)
+RE_QUEUE = re.compile(f"({QUEUE_NAME})\\.({'|'.join(STATES)})\\.psv")
+QUEUE_NAME_RULE = "letters, digits and hyphens only"
+
+
+def is_valid_queue_name(name) -> bool:
+    """Whether a queue name can be stored: only letters, digits and hyphens,
+    so it stays inside the storage directory and is listed by `queues`"""
+    return isinstance(name, str) and bool(RE_QUEUE_NAME.fullmatch(name))
+
+
 LOCK_FILENAME = '.lock'
 DEFAULT_LOCK_TIMEOUT = 5.0
 LOCK_POLL_INTERVAL = 0.05
@@ -93,14 +104,17 @@ class FileStorage(Storage):
             self.release()
 
     def filepath(self, queue: str, state: str) -> str:
+        if not is_valid_queue_name(queue):
+            raise BusyError(f"Invalid queue name {queue!r}: " +
+                            QUEUE_NAME_RULE)
         return self.directory / f"{queue}.{state}.psv"
 
     def get_collection(self, queue: str, state: str = 'todo'):
         cache_key = (queue, state)
         if cache_key not in self.cache:
+            path = self.filepath(queue, state)
             self.acquire()
             collection = Collection.family_member('state', state)()
-            path = self.filepath(queue, state)
             if path.is_file():
                 with open(path) as file:
                     collection.read_items(file, identifier=self.identifier,
