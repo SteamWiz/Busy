@@ -9,7 +9,7 @@ Output commands:
 - `list` is like `describe` but with sequence numbers
 - `view` outputs specific fields - for now only the `val` fields
 - `dump` outputs items as YAML with same filtering as view command
-- `queues` to lists all the queues
+- `queues` lists the queues that have any `todo` or `plan` items (see [Listing queues](#listing-queues))
 - `tags` to lists tags from a queue
 
 Commands that make changes:
@@ -62,7 +62,15 @@ busy add --queue shopping "Skimmed Milk"
 busy list -q movies
 ```
 
-The option always takes a queue name; `-q` on its own is an error. A queue that's marked inactive in the [configuration](system.md) can't be used.
+The option always takes a queue name; `-q` on its own is an error. A queue that's blocked in the [configuration](system.md) (`active: false`) can't be used.
+
+### Listing queues
+
+`busy queues` lists the names of the queues in use, one per line. It leaves out inactive queues: a queue is inactive when it has no items in the `todo` or `plan` states. Items in other states, such as `done`, don't count, so a queue that only has `done` items isn't listed.
+
+There's no command to mark a queue inactive; it follows from what's in the queue. For example, after `busy delete -q myqueue 1-` removes all its todos, `myqueue` is no longer listed unless it has planned items. Nothing is deleted: the queue's files, including its `done` items, stay as they are, and you can still use it with `-q`. Adding an item to it (for example `busy add -q myqueue "Next thing"`) makes it active again, and `busy queues` lists it again.
+
+This is separate from blocking a queue in the [configuration](system.md) (`active: false`), which stops it from being used at all.
 
 ## Running a command
 

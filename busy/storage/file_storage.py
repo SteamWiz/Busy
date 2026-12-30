@@ -18,6 +18,7 @@ QUEUE_NAME = "[a-zA-Z0-9\\-]+"
 RE_QUEUE_NAME = re.compile(QUEUE_NAME)
 RE_QUEUE = re.compile(f"({QUEUE_NAME})\\.({'|'.join(STATES)})\\.psv")
 QUEUE_NAME_RULE = "letters, digits and hyphens only"
+ACTIVE_STATES = ('todo', 'plan')
 
 
 def is_valid_queue_name(name) -> bool:
@@ -137,6 +138,20 @@ class FileStorage(Storage):
                     result.add(queue)
         return result
 
+    @property
+    def active_queue_names(self):
+        """Return names of active queues: those with at least one item in the
+        todo or plan state. Items in other states (such as done) don't count.
+        Read-only, lock-free, and cache nothing."""
+        result = set()
+        for path in self.directory.iterdir():
+            if path.is_file() and (match := RE_QUEUE.match(path.name)):
+                queue, state = match.groups()
+                if (state in ACTIVE_STATES) and (queue not in result) \
+                        and _has_items(path):
+                    result.add(queue)
+        return result
+
     def save(self):
         """Save any changes, clear the cache, and release the lock"""
         try:
@@ -175,6 +190,12 @@ class FileStorage(Storage):
                 pass
             raise
         _fsync_directory(target.parent)
+
+
+def _has_items(path: Path) -> bool:
+    """Whether a queue file has at least one non-blank line"""
+    with open(path) as file:
+        return any(line.strip() for line in file)
 
 
 def _new_file_mode(target: Path) -> int:
