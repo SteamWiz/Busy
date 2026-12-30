@@ -10,5 +10,10 @@ class Storage:
     def get_collection(self, queue: str, state: str = 'todo') -> Collection:
         pass
 
+    @property
+    def active_queue_names(self) -> set[str]:
+        """Names of queues with at least one todo or plan item"""
+        return set()  # pragma: no cover
+
     def save(self):
         pass
