@@ -18,6 +18,8 @@ Busy keeps the collections in plain text files, so if the tool doesn't do someth
 <queue>.<state>.psv
 ```
 
+Queue names may contain only letters, digits and hyphens (see [Alternate queues](commands.md#alternate-queues)), so a queue's name never contains the dot that separates it from the state. Busy refuses any other queue name.
+
 If a required file is missing, it will be created automatically. So typically, the root includes `tasks.todo.psv`, `tasks.plan.psv`, `tasks.done.txt`, and any number of custom queue files.
 
 Technically, Busy data files are pipe-delimited data files, though the `todo` collections only have one field ("markup") while the `plan` and `done` files have only two fields (date and markup).
@@ -53,9 +55,9 @@ busy:
 
 - **Boolean shorthand**: `tasks: true` or `tasks: false`
 - **Explicit format**: `tasks: { active: true }` or `tasks: { active: false }`
-- **Catch-all pattern**: Use `_: false` to block any queue names not explicitly listed. Note that when an unlisted queue is blocked this way, the error will read "Queue _ is inactive" rather than naming the specific queue.
+- **Catch-all pattern**: Use `_: false` to block any queue names not explicitly listed. Note that when an unlisted queue is blocked this way, the error will read "Queue _ is inactive" rather than naming the specific queue. The `_` key is configuration only; it is not a usable queue name, since queue names may contain only letters, digits and hyphens.
 
-**Default behavior**: When no queue configuration exists, all queue names are allowed.
+**Default behavior**: When no queue configuration exists, any valid queue name (letters, digits and hyphens only) is allowed.
 
 For tag-specific configuration including access control and hierarchical tag relationships, see [Tag configuration](tag-configuration.md).
 

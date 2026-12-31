@@ -31,7 +31,7 @@ Commands that make changes:
 
 - filters to designate items to be acted upon, using sequence numbers or tags
 - the `add` command requires markup of the new item instead of filters
-- `--queue` (`-q`) followed by the name of a queue, if not the default `tasks` queue
+- `--queue` (`-q`) followed by the name of a queue, if not the default `tasks` queue; a queue name may contain only letters, digits and hyphens, and any other name is refused (see [Alternate queues](#alternate-queues))
 - `--help` to find out which options apply
 - `--yes` (`-y`) to skip confirmation of any command that requires it (`done`, `defer`, `delete` and `activate`)
 - `--state` to work on Items of a different state (`todo`, `plan`, `done`)
@@ -61,6 +61,8 @@ To designate an alternate queue, use the `--queue` or `-q` option, followed by t
 busy add --queue shopping "Skimmed Milk"
 busy list -q movies
 ```
+
+A queue name may contain only letters, digits and hyphens, such as `shopping`, `Work2` or `to-read`. Any other name is refused: for example, `my_queue` (underscore), `work.notes` (dot) or a name with a space gets an error like `Invalid queue name 'my_queue': letters, digits and hyphens only`, and nothing is read or written. Use a hyphen instead, as in `my-queue` or `work-notes`.
 
 The option always takes a queue name; `-q` on its own is an error. A queue that's blocked in the [configuration](system.md) (`active: false`) can't be used.
 

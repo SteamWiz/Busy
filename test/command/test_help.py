@@ -55,3 +55,11 @@ class TestHelp(BusyTestCase):
         with self.patchout() as out, self.patcherr():
             app.parse_run('done', '--help')
         self.assertIn('--yes', out.getvalue())
+
+    def test_queue_help_states_name_rule(self):
+        app = BusyApp()
+        with self.patchout() as out, self.patcherr():
+            app.parse_run('add', '--help')
+        text = ' '.join(out.getvalue().split())
+        self.assertIn('--queue', text)
+        self.assertIn('letters, digits and hyphens', text)
