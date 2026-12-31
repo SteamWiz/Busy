@@ -17,7 +17,8 @@ class BusyCommand(WizCommand):
     """Base for all Busy commands."""
 
 
-QUEUE_HELP = "Name of the queue to work on (default: tasks)"
+QUEUE_HELP = ("Name of the queue to work on: letters, digits and hyphens "
+              "only (default: tasks)")
 
 FILTER_HELP = ("Which items to act on: sequence numbers (3), ranges (2-5, "
                "3- for 3 to the end, - for the last item), tags (errands, "
